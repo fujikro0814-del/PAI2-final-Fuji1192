@@ -359,7 +359,7 @@ def main(argv=None) -> int:
         print(json.dumps(cn, ensure_ascii=False, indent=1))
         return 0
     if OUT.exists():
-        raise SystemExit(f"STOP: {OUT} が既にある（本実行は 1 回）")
+        raise SystemExit(f"STOP: {OUT} が既にある（上書きしない）")
     ref_json = json.loads((LIB / "s11_analysis.json").read_text(encoding="utf-8"))
     plan = F.make_plan(list(S8.SUITES), S8.TASKS, S8.INITS)
     res = {"script": "scripts/conf/s11_posthoc_channels.py", "sha256": {f: sha(HERE / f) for f in DEPS},

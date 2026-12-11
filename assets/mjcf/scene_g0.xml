@@ -1,0 +1,81 @@
+<mujoco model="panda_scene">
+  <!-- 立方体 1 個の場面（緑の立方体・内寸 12 cm の箱。設定は configs/g0.yaml）。3 色の場面 scene_3cube.xml の元 -->
+  <option timestep="0.002" gravity="0 0 -9.81"/>
+
+  <include file="panda/panda.xml"/>
+  <compiler meshdir="panda/assets"/>
+
+  <!-- 背景は一様な中間の灰色（skybox）。skybox が無いと背景が黒で描かれ、記録用カメラの画像で
+       手の高さにつれて黒い部分が増減する。描画だけで、物理には効かない。 -->
+  <asset>
+    <texture name="bg_sky" type="skybox" builtin="flat" rgb1="0.5 0.5 0.5" rgb2="0.5 0.5 0.5"
+             width="32" height="32"/>
+  </asset>
+
+  <worldbody>
+    <!-- 机の下の、見えるだけの床（contype・conaffinity 0）。灰色の skybox だけでは、手首カメラの画像で
+         机の縁にはっきりした地平線が出る。衝突しないので、机から落ちた立方体は床を通り抜ける。 -->
+    <geom name="floor_visual" type="plane" size="3 3 0.1" pos="0 0 -0.1"
+          rgba="0.45 0.45 0.45 1" contype="0" conaffinity="0"/>
+
+    <!-- 記録用の俯瞰カメラ（世界に固定）。ロボットと向き合う側から (0.45, 0.05, 0.05) を、距離 1.25 m・
+         40° 見下ろす向きで見る。動かさない（データの記録と評価で同じカメラを使うため）。 -->
+    <camera name="overhead" pos="1.407555 0.05 0.853485"
+            xyaxes="0 1 0 -0.642788 0 0.766044" fovy="45"/>
+
+    <!-- 遠隔操作で見る正射影のカメラ（操作の画面にだけ出し、記録しない）。DualSense の左スティックの
+         向きと画面の向きがそろうように置く: 上からの図は +x（ロボットから離れる向き）が上・+y が左、
+         後ろからの図はロボットの後ろから +x の向きに見て +y が左・+z が上。正射影のカメラの fovy は縦の幅 [m]。
+         カメラを足しても記録用カメラの画像は変わらない。 -->
+    <camera name="operator_top" pos="0.45 0.05 1.2"
+            xyaxes="0 -1 0 1 0 0" orthographic="true" fovy="0.85"/>
+    <camera name="operator_back" pos="-1.0 0.05 0.25"
+            xyaxes="0 -1 0 0 0 1" orthographic="true" fovy="0.85"/>
+
+    <!-- 机。x の半幅は 0.8 m（立方体が x = 0.6 付近まで来ても、机の縁から落ちないように）。 -->
+    <body name="table" pos="0 0 -0.05">
+      <geom name="table_geom" type="box" size="0.8 0.6 0.05"
+            rgba="0.7 0.7 0.7 1" condim="4" friction="1 0.005 0.0001"/>
+    </body>
+
+    <!-- 立方体は緑の 1 個だけ（指示の文は 1 種類）。使わない物が記録用カメラに写らないようにする。 -->
+    <body name="cube_green" pos="0.4 0.0 0.03">
+      <freejoint/>
+      <geom type="box" size="0.02 0.02 0.02"
+            rgba="0 1 0 1" mass="0.05" friction="1 0.005 0.0001"/>
+    </body>
+
+    <!-- 立方体を入れる箱。内寸 0.12 x 0.12 m、壁の上端 z=0.06（configs/g0.yaml の scene.box と同じ）。
+         freejoint を持たない固定の体なので qpos に入らず、下の keyframe の並びを変えない。 -->
+    <body name="goal_box" pos="0.45 0.25 0">
+      <geom name="box_bottom" type="box" size="0.07 0.07 0.005"
+            pos="0 0 0.005" rgba="0.9 0.75 0.2 1"
+            friction="1 0.005 0.0001"/>
+      <geom name="box_wall_xp" type="box" size="0.005 0.07 0.025"
+            pos="0.065 0 0.035" rgba="0.9 0.75 0.2 1"/>
+      <geom name="box_wall_xn" type="box" size="0.005 0.07 0.025"
+            pos="-0.065 0 0.035" rgba="0.9 0.75 0.2 1"/>
+      <geom name="box_wall_yp" type="box" size="0.07 0.005 0.025"
+            pos="0 0.065 0.035" rgba="0.9 0.75 0.2 1"/>
+      <geom name="box_wall_yn" type="box" size="0.07 0.005 0.025"
+            pos="0 -0.065 0.035" rgba="0.9 0.75 0.2 1"/>
+    </body>
+
+    <!-- 制御器の目標（mocap。半透明、衝突なし）。group 5 にする: MuJoCo は既定で group 0〜2 だけを描くので、
+         記録用カメラ（手首・俯瞰）の画像に写らない。遠隔操作の画面では group 5 も描いて見せる。 -->
+    <body name="target" mocap="true" pos="0.4 0 0.3">
+      <geom type="sphere" size="0.02" rgba="1 0 0 0.3" group="5"
+            contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <!-- 開始姿勢の keyframe（home）。MuJoCo のビューアのリセット（Backspace）は最初の keyframe に戻す
+       （無ければ全関節 0 の姿勢＝腕が真上に伸びた特異姿勢）。qpos の並び（nq=16）: 腕の joint1〜7、
+       finger_joint1〜2、続いて cube_green の freejoint（位置 3＋四元数 4）。箱は固定なので qpos に入らない。 -->
+  <keyframe>
+    <key name="home"
+         qpos="0 -0.785 0 -2.356 0 1.571 0.785 0.04 0.04
+               0.4 0.0 0.03 1 0 0 0"/>
+  </keyframe>
+
+</mujoco>

@@ -300,8 +300,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--counts", action="store_true")
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--dev", action="store_true", help="開発用：道筋の確かめ。判定を出さず、出力は s11_analysis_dev.json")
-    ap.add_argument("--dirs", default="", help="開発用：<方策>=<S8・S10 の条件のフォルダ>:<S11 のフォルダ>（, 区切り）")
+    ap.add_argument("--dev", action="store_true", help="道筋の確かめ用：判定を出さず、出力は s11_analysis_dev.json")
+    ap.add_argument("--dirs", default="", help="--dev のとき：<方策>=<基準ロールアウトと ZEROSb5・E10Lb10・E44b5・E10b5 のフォルダ>:<E44b1・H44b5 のフォルダ>（, 区切り）")
     ap.add_argument("--suites", default=",".join(S8.SUITES))
     ap.add_argument("--tasks", default=S8.TASKS)
     ap.add_argument("--init", default=S8.INITS)
@@ -310,7 +310,7 @@ def main(argv=None) -> int:
         return selftest()
     custom = bool(a.dirs) or a.suites != ",".join(S8.SUITES) or a.tasks != S8.TASKS or a.init != S8.INITS
     if custom and not a.dev:
-        raise SystemExit("--dirs・--suites・--tasks・--init は --dev（開発用）のときだけ")
+        raise SystemExit("--dirs・--suites・--tasks・--init は --dev のときだけ")
     cn = counts()
     if a.counts:
         print(json.dumps(cn, ensure_ascii=False, indent=1))
@@ -328,7 +328,7 @@ def main(argv=None) -> int:
         if not cn["complete"]:
             raise SystemExit(f"STOP: 記録がそろっていない: {json.dumps(cn, ensure_ascii=False)}")
         if OUT.exists():
-            raise SystemExit(f"STOP: {OUT} が既にある（本実行は 1 回）")
+            raise SystemExit(f"STOP: {OUT} が既にある（上書きしない）")
         if check_pred() != "ok":
             raise SystemExit("STOP: 予測の数値を照合できない")
         dirs = {m: (LIB / cfg["s8"], LIB / cfg["s10"], LIB / cfg["s11"]) for m, cfg in MODELS.items()}

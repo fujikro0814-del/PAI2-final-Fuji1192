@@ -1,0 +1,10 @@
+# ヨーありの層（conf_v1.yaml）の上に重ねる「ヨーなし」の層（harness/v3_real.load_config(conf="noyaw")）。
+# ヨーだけを切り、ほか（MSAA を切った描画・P1 を手の x 軸へずらす向き）はヨーありの層のまま。
+# ヨーあり（confR）とヨーなし（Rreal、v3_real の世界）の差が、ヨーから来るのか、層のほかの設定・学習のシードから来るのかを分ける。
+
+runtime_v2:
+  yaw_action: false          # 実行系は行動の drz を読まない（v3_real と同じ）
+
+expert:
+  yaw:
+    enabled: false           # スクリプトは手を回さない（expert/script.py で self.yaw = None。v3_real と同じ動き）

@@ -174,7 +174,7 @@ def main() -> int:
     if m1 is None or not S12J.exists():
         raise SystemExit("STOP: m1_analysis.json と s12_analysis.json が要る")
     if OUT.exists():
-        raise SystemExit(f"STOP: {OUT} が既にある（本実行は 1 回）")
+        raise SystemExit(f"STOP: {OUT} が既にある（上書きしない）")
     todo = {m: v["selected"] for m, v in cn.items() if v["selected"]}
     if not todo:
         raise SystemExit("集計する方策がない（どちらも追加のフルロールアウトの対象でない）")

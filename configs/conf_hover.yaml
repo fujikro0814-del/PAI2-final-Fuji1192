@@ -1,0 +1,9 @@
+# ヨーありの層（conf_v1.yaml）の上に重ねる層：スクリプトが手先のヨーを回し始める時を「物の真上に来てから」にする
+# （harness/v3_real.load_config(conf="hover")）。世界・実行系は conf_v1 と同じで、変わるのは生成のスクリプトだけ。
+# conf_v1 のスクリプトは待機位置を出てすぐ（中央値 0.65 s で）回し終え、その時は俯瞰（約 11 画素の立方体）にも手首にも
+# 物の向きがほとんど見えない。物の上で回せば、回している間は手首カメラが物を真上から大きく見ている。
+
+expert:
+  yaw:
+    rotate_from: descend     # approach（既定）: approach の段から回す / descend: descend の段（物の真上）から回す。
+                             # descend の段は向きが descend_tol_deg 以内になるまで下ろさないので、真上で止まって回してから下ろす

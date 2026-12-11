@@ -357,7 +357,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--counts", action="store_true")
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--dev", default="", help="開発用：<方策>=<予備実行のフォルダ>（, 区切り）。照合せず、libero_10 の課題 6・初期状態 0〜3、出力 sw0_libero_dev.json")
+    ap.add_argument("--dev", default="", help="道筋の確かめ用：<方策>=<予備実行のフォルダ>（, 区切り）。照合せず、libero_10 の課題 6・初期状態 0〜3、出力 sw0_libero_dev.json")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
@@ -372,7 +372,7 @@ def main(argv=None) -> int:
         out = LIB / "sw0_libero_dev.json"
     else:
         if OUT.exists():
-            raise SystemExit(f"STOP: {OUT} が既にある（本実行は 1 回）")
+            raise SystemExit(f"STOP: {OUT} が既にある（上書きしない）")
         plan = F.make_plan(list(S8.SUITES), S8.TASKS, S8.INITS)
     res = {"script": "scripts/conf/sw0_libero.py", "sha256": {f: sha(HERE / f) for f in DEPS}, "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "counts": cn, "blocks": {}}

@@ -9,3 +9,8 @@ video/_stills/
 video/_build.mp4
 video/_texts.json
 video/*.mp4
+/.tools/
+/.python/
+/.cache/
+/.local/
+/models/

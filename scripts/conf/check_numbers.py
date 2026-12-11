@@ -417,7 +417,7 @@ def main() -> int:
     w = max(len(r[1]) for r in rows_out)
     for r in rows_out:
         if r[0] != "ok ":
-            print(f"{r[0]} {r[1]:<{w}}  下書き {r[2]:>8}  計算 {r[3]:>8}  （{r[4]}）")
+            print(f"{r[0]} {r[1]:<{w}}  原稿 {r[2]:>8}  計算 {r[3]:>8}  （{r[4]}）")
     ng = sum(r[0] == "NG " for r in rows_out)
     print(f"項目 {len(rows_out)}、不一致 {ng}" + ("" if a.pairs else "（--pairs なし：5.4 節の区間は未点検）"))
     return 1 if ng else 0

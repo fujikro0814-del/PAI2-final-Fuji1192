@@ -110,7 +110,7 @@ def trial_row(model: str, cond: str, meta: dict, arrays, rt: dict) -> dict:
 
 
 PLAN_ROWS = (10, 20, 44)                                      # 計画の揃いを比べる先の長さ（行 = 0.1 s。1.0・2.0・4.4 s）
-YAW = config._load_file("conf_v1")["expert"]["yaw"]           # 台本のヨーの設定（物の対称の周期・閉じる前の向きの許容）
+YAW = config._load_file("conf_v1")["expert"]["yaw"]           # スクリプトのヨーの設定（物の対称の周期・閉じる前の向きの許容）
 DRZ = 5                                                       # 行動の手先のヨーの成分（0.1 s あたりの回転 [rad]）
 
 
@@ -121,7 +121,7 @@ def plan_gaps(chunks: dict, k_end: int = None, yaw_tol_deg: float = None) -> dic
     - yaw_gap_<m>：同じく m 行先までの手先のヨーの回転量（drz の和）の差 [deg]。対の中央値
     - yaw_reverse：重なり全体で、両方のチャンクがまだ yaw_tol_deg を超えて回す計画なのに、回す向き（符号）が逆の対の割合。
       物の対称で掴む向きが 2 通りある（立方体なら 90° ごと）とき、チャンクごとに右回り・左回りが入れ替わる乗り換えを数える。
-      yaw_tol_deg の既定は台本の「閉じる前の向きの許容」（expert.yaw.close_tol_deg）
+      yaw_tol_deg の既定はスクリプトの「閉じる前の向きの許容」（expert.yaw.close_tol_deg）
     - grip_disagree：重なりの行のうち、グリッパの開閉（符号）が食い違う行の割合。対の平均
     k_end を渡すと、観測がそれより前の対だけ（成功・失敗の後は見ない）。"""
     tol = np.radians(float(YAW["close_tol_deg"] if yaw_tol_deg is None else yaw_tol_deg))

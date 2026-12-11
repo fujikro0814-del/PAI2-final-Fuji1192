@@ -376,7 +376,7 @@ def main(argv=None) -> int:
         return 0
     if not a.dev and not summary["complete"]:
         print(json.dumps(summary, ensure_ascii=False))
-        raise SystemExit("STOP: 記録がそろっていない（--counts で確かめる。残りを報告して進めるときは作者の承認の後に台本で扱いを決める）")
+        raise SystemExit("STOP: 記録がそろっていない（--counts で確かめる）")
     rng = np.random.default_rng(SEED)
     x_check = check_x_s8()
     new, per_dir, pull_new = [], {}, {}

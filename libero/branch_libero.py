@@ -467,40 +467,40 @@ def main() -> int:
     ap.add_argument("--tasks", default="0-9")
     ap.add_argument("--init", default="0-29", help="初期状態の番号（課題あたり 50 通り）")
     ap.add_argument("--seed", type=int, default=1000, help="環境の種は seed + 初期状態の番号")
-    ap.add_argument("--levels", default="E44b5", help="B1 で分岐する水準（, 区切り）")
-    ap.add_argument("--bd-levels", default="", help="BD（決定点）で分岐する水準")
-    ap.add_argument("--bo-levels", default="", help="BO（運搬中の落下を起こした開放の指令を出した推論）で分岐する水準（族 L の L2(b)）")
-    ap.add_argument("--check-naive", action="store_true", help="B1 から naive のまま推論し直す腕も回す（決定性の確かめ）")
+    ap.add_argument("--levels", default="E44b5", help="分岐点 B1 から実行する設定（, 区切り）")
+    ap.add_argument("--bd-levels", default="", help="BD（閉じる指令を出したチャンクの推論）から実行する設定")
+    ap.add_argument("--bo-levels", default="", help="BO（運搬中の落下を起こした開放の指令を出した推論）から実行する設定")
+    ap.add_argument("--check-naive", action="store_true", help="B1 からガイダンスなしのまま推論し直す条件も実行する（決定性の確かめ）")
     ap.add_argument("--d", type=int, default=4)
     ap.add_argument("--s", type=int, default=6)
     ap.add_argument("--tag", default="")
-    ap.add_argument("--limit-scale", type=float, default=1.0, help="課題の上限のステップ数の倍率（11/8 の探索。既定 1 は族 L と同じ）")
+    ap.add_argument("--limit-scale", type=float, default=1.0, help="課題の上限のステップ数の倍率（既定 1）")
     ap.add_argument("--stems-file", default="", help="回す試行（<群>_t<課題>_k<初期状態> を 1 行に 1 つ）。空なら全部")
     ap.add_argument("--shadow", action="store_true",
-                    help="S2（11/10）：分岐した腕で RTC の推論ごとにガイダンスなしのチャンクも控える（腕の <試行>_tape.npz の shadow_*）")
+                    help="分岐ロールアウトで、RTC の推論ごとにガイダンスなしのチャンク（参照チャンク）も記録する（<試行>_tape.npz の shadow_*）")
     ap.add_argument("--compare-out", default="",
-                    help="前の記録の置き場所。前半と腕の状態の記録が全部一致するかを json の orig_identical に書く（S2 の回し直し）")
+                    help="前の記録の置き場所。基準ロールアウトと分岐ロールアウトの状態の記録が全部一致するかを json の orig_identical に書く")
     ap.add_argument("--s3", action="store_true",
-                    help="S3（11/11、事前登録 18 節）：B1 から腕 A（RTC＋影）・B（n_R のグリッパ成分を影に）・C（n_R のチャンクを影に）")
+                    help="B1 から条件 A（RTC＋参照チャンク）・B（n_R のグリッパ成分を参照チャンクに）・C（n_R のチャンクを参照チャンクに）を実行する")
     ap.add_argument("--s6-src", default="",
-                    help="S6（11/13、事前登録 19 節）：S3 の記録の置き場所（<設定>_S3）。--levels は主設定 1 つ（E44b5・E88b5）")
-    ap.add_argument("--s6-arms", default="", help=f"S6 の腕（, 区切り、既定は全部）: {','.join(S6_ARMS)}（試しだけ {','.join(S6_CHECK)}）")
+                    help="--s3 の記録の置き場所（<設定>_S3）。--levels は設定 1 つ（E44b5・E88b5）")
+    ap.add_argument("--s6-arms", default="", help=f"--s6-src で実行する条件（, 区切り、既定は全部）: {','.join(S6_ARMS)}（確かめ用 {','.join(S6_CHECK)}）")
     # 方策の選択（π0.5 など）：run_libero_baseline.py と同じ意味の引数。既定は smolvla_libero
     ap.add_argument("--policy", default="", help="方策の置き場所（空なら smolvla_libero）")
     ap.add_argument("--rename-map", choices=("smolvla", "none"), default="smolvla")
     ap.add_argument("--no-compile", action="store_true")
     ap.add_argument("--pi05-lowmem", action="store_true")
     ap.add_argument("--front-from-disk", action="store_true",
-                    help="S4：前半の記録（<out>/front）があれば回し直さずに読み、そこから腕を分岐する")
+                    help="基準ロールアウトの記録（<out>/front）があれば実行し直さずに読み、そこから分岐する")
     ap.add_argument("--s6-a-dir", default="",
-                    help="S4：--s6-src の下の A の記録の置き場所（既定 <水準>_S3A。例 E44b5_B1、--shadow で回したもの）")
+                    help="--s6-src の下の条件 A の記録の置き場所（既定 <設定>_S3A。例 E44b5_B1、--shadow で実行したもの）")
     ap.add_argument("--through-levels", default="",
-                    help="S8（11/16）：通しの試行。失敗を選ばず、試行の始めからこの水準で回す（, 区切り）。記録は <out>/<水準>_T0。"
-                         "最初の推論は前のチャンクがないのでガイダンスなし（前半と同じ）、2 回目の推論からガイダンスが入る")
+                    help="フルロールアウト。失敗を選ばず、試行の始めからこの設定で実行する（, 区切り）。記録は <out>/<設定>_T0。"
+                         "最初の推論は前チャンクがないのでガイダンスなし（基準ロールアウトと同じ）、2 回目の推論からガイダンスが入る")
     a = ap.parse_args()
     if a.s3:
         if len([x for x in a.levels.split(",") if x]) != 1 or a.bd_levels or a.bo_levels or a.check_naive:
-            raise SystemExit("--s3 は水準 1 つ、BD・BO・--check-naive なし")
+            raise SystemExit("--s3 は設定 1 つ、BD・BO・--check-naive なし")
         a.shadow = True
     s6_arms = None
     if a.s6_src:
@@ -592,7 +592,7 @@ def main() -> int:
             if s6_arms is not None:                                   # --s6-src：基準ロールアウトは実行せず、--s3 の条件 A の記録から分岐する
                 src6 = Path(a.s6_src)
                 if not (src6 / (a.s6_a_dir or f"{levels[0]}_S3A") / f"{stem}.json").exists():
-                    raise SystemExit(f"STOP: S3 の腕 A の記録がない: {stem}")
+                    raise SystemExit(f"STOP: --s3 の条件 A の記録がない: {stem}")
                 run_s6(a, out, src6, stem, ctx, fresh_env, seed, k, levels[0], {n: s6_arms[n] for n in s6_arms
                                                                                    if (f"S6{n}", levels[0]) in need})
                 n_done += 1
@@ -602,7 +602,7 @@ def main() -> int:
                 fr, meta = load_front(out / "front", stem)
                 ff = meta.get("failure")
                 if int(meta["env_seed"]) != seed:
-                    raise SystemExit(f"STOP: {stem} の前半の種 {meta['env_seed']} が {seed} と違う")
+                    raise SystemExit(f"STOP: {stem} の基準ロールアウトの種 {meta['env_seed']} が {seed} と違う")
             else:
                 t0 = time.time()
                 venv, env_pre, env_post = fresh_env()

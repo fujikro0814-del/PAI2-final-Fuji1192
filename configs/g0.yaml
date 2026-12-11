@@ -1,0 +1,27 @@
+# 立方体 1 個の場面（assets/mjcf/scene_g0.xml）の設定。recovla.common.config.load("g0") で default.yaml の上に重ねる。
+# 記録の道具（record/recorder.py・replay.py）と eval/closed_loop.py が読む。3 色の場面の評価には使わない。
+
+scene:
+  box: {inner_half: 0.06, success_inner_half: 0.05}   # 立方体 1 個の場面の箱（内寸 12 cm）。3 色の場面の箱は 16 cm（default.yaml）
+
+g0:
+  scene: assets/mjcf/scene_g0.xml
+  legacy_run: outputs/legacy/stage2_20260917-221354          # 予備実験で学習した方策の出力（conversion.json つき）
+  checkpoint: outputs/legacy/stage2_20260917-221354/checkpoints/019000/pretrained_model
+  legacy_eval: outputs/legacy/eval_stage2_closed_loop         # 予備実験の評価（summary.json、trial_*.json）
+  raw_episode: outputs/legacy/raw/ep_800000                   # 再生の確認に使う記録 1 本
+  placement_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  repeats: 2
+  first_seed: 100000                                           # シード 100000〜100019
+  min_successes: 15                                            # 20 回で 15 回以上
+  replay_tol_m: 0.005                                          # 再生の確認: 手先 5 mm
+  replay_image_tol: 2                                          # 再生の確認: 画像 ±2（GPU の描画の揺らぎ）
+  instruction: "put the cube in the box"                      # 学習の指示の文
+  placement:                                                   # 立方体の初期位置の範囲と、学習用の配置
+    n: 10
+    x_range: [0.35, 0.55]
+    y_range: [-0.15, 0.05]
+    yaw_half_range_deg: 45                                     # ±pi/4
+    min_separation: 0.05
+    train_seed_limit: 3000                                     # 学習用の配置のシード 0〜2999
+    cube_body: cube_green

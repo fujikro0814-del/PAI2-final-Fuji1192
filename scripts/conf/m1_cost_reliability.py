@@ -366,7 +366,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--counts", action="store_true")
-    ap.add_argument("--dev6", action="store_true", help="道筋の確かめ：成否を既に見た 6 設定で総当たりの側だけ（M1・S12 の記録は読まない）")
+    ap.add_argument("--dev6", action="store_true", help="道筋の確かめ：開発用の 6 設定（s11_analysis の記録）で成功率による選定の側だけを求める（記録の再生と s12_analysis の記録は読まない）")
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
@@ -386,9 +386,9 @@ def main(argv=None) -> int:
         import s12_analysis as S12  # noqa: E402
         for need in ("s12_analysis.json", "m1_analysis.json"):
             if not (LIB / need).exists():
-                raise SystemExit(f"STOP: {need} がない（登録済みの本実行の後に回す）")
+                raise SystemExit(f"STOP: {need} がない（s12_analysis.py・m1_analysis.py の後に実行する）")
         if OUT.exists():
-            raise SystemExit(f"STOP: {OUT} が既にある（本実行は 1 回）")
+            raise SystemExit(f"STOP: {OUT} が既にある（上書きしない）")
         models = {m: (LIB / c["s8"], LIB / c["s10"], LIB / c["s11"], LIB / c["s12"]) for m, c in S12.MODELS.items()}
         conds_all = S12.CONDS
         rows_of, dir_of, deps = S12.rows_of, S12.dir_of, ("m1_cost_reliability.py", "m1_analysis.py", "s12_analysis.py", "s11_analysis.py")

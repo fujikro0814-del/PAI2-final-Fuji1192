@@ -3,7 +3,7 @@
 参照チャンクは、分岐ロールアウト（E44b5）の各推論で同じ観測・同じ初期雑音から生成したもの（実行はしない）。置き場所は、別の操作課題が
 outputs/conf/eval/MAIN/<モデル>/E44b5_NAT_SH、LIBERO が outputs/libero/famM_SH・famM_sec_SH。1 s は別の操作課題で 10 ステップ、LIBERO で 20 ステップ。
 グリッパは action[:, 6] < 0 が開く。
-ほかの台本が使う関数：opens（最初の rows ステップのうちグリッパを開くステップの数）、proj（追従度：dims の成分について、区間のステップで足した変位
+ほかのスクリプトが使う関数：opens（最初の rows ステップのうちグリッパを開くステップの数）、proj（追従度：dims の成分について、区間のステップで足した変位
 Σ(g − u) を Σ(p − u) の向きへ射影した係数。g はガイダンスあり、u は参照チャンク、p は時刻をそろえた前チャンク）、measures、describe、lib_rows。
 
 対は空把持の組（別の操作課題は R の 5 方策、LIBERO は famM_confirm.empty_rows）で、記録が元の実行と一致しない対は除く。

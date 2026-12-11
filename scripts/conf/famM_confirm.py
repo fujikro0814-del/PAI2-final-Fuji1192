@@ -1,11 +1,11 @@
 """分岐点 B1 の後の切り替えの推論で、設定のチャンクがグリッパを閉じたままにした対ほど、成功を失うかを調べる。
 
 切り替えの推論：B1 以後で、ガイダンスなしのチャンクが最初の 1 s（20 ステップ）の半分以上でグリッパを開く計画を出した最初の推論
-（libero/probe_b1_libero.py --at switch の記録。グリッパは action[:, 6] < 0 が開く）。
+（切り替えの推論の記録。この記録を作るスクリプトはこのリポジトリに含めていない。グリッパは action[:, 6] < 0 が開く）。
 閉じたまま：その推論で、設定のチャンクの最初の 20 ステップのうち開くステップが 10 未満。
 成功を失う：基準ロールアウトは成功し、分岐ロールアウト（<設定>_B1）は失敗。
 対は空把持の試行（famL_analysis.types_table）。閉じたままの対と開いた対で成功を失った割合を比べ（Fisher の正確検定と、2 設定を層にした CMH 検定）、
-outputs/libero/famM_confirm.json に書く。--exp famM は E44b5（s=6）、--exp famM_sec は E88b5（s=12）。ほかの台本は empty_rows・pairs を使う。
+outputs/libero/famM_confirm.json に書く。--exp famM は E44b5（s=6）、--exp famM_sec は E88b5（s=12）。ほかのスクリプトは empty_rows・pairs を使う。
 
   python scripts\\conf\\famM_confirm.py --exp famM --write-stems   基準ロールアウトの記録だけから空把持の試行の一覧（stems_empty.txt）を書く
   python scripts\\conf\\famM_confirm.py --analyze"""

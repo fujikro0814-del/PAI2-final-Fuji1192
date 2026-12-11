@@ -203,7 +203,7 @@ def check_x() -> dict:
     fixed = json.loads(fx.read_text(encoding="utf-8"))["pull_fixed"]
     bad = [(m, lv) for m in POLICIES for lv in LEVELS if abs(fixed[m][lv] - X[m][lv]) > 1e-12]
     if bad:
-        raise SystemExit(f"STOP: 固定した追従度と合わない: {bad}")
+        raise SystemExit(f"STOP: X が s8_types.json の pull_fixed と合わない: {bad}")
     return {"file": fx.name, "sha256": sha(fx), "matches": True}
 
 
@@ -333,7 +333,7 @@ def main(argv=None) -> int:
     if a.counts:
         return counts()
     if OUT.exists():
-        raise SystemExit(f"STOP: 出力が既にある（本実行は 1 回だけ）: {OUT}")
+        raise SystemExit(f"STOP: 出力が既にある（上書きしない）: {OUT}")
     res = {"script": "t5_cross_policy.py", "sha256": {n: sha(HERE / n) for n in DEPS}, "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "note": "事後・探索（登録の外）。S8・S9 の結果を見た後に定義した。S11 の記録は読まない。",
            "x_fixed": check_x(), "x": X, "h_rows": H_ROWS, "n_boot": N_BOOT, "seed": SEED, "pops": {}}

@@ -8,7 +8,7 @@ sim.forward も step も呼ばないので、行動と状態は記録しない�
   pad_l・pad_r (T, n_obj) 左右の指先の当て板がその物体に触れているか、grasp (T, n_obj) robosuite の _check_grasp、
   action (T-1, 7) 実行した行動（最後の次元がグリッパ：-1 開、+1 閉）
 trials.jsonl には 1 試行 1 行で、成否・物体の一覧・目標の物体（goal_targets）・npz の名前を書く。
-把持の試みと失敗の類型は analyze_libero_survey.py で数える。Recorder・disable_throttling・goal_targets はほかの台本も使う。
+把持の試みと失敗の類型は analyze_libero_survey.py で数える。Recorder・disable_throttling・goal_targets はほかのスクリプトも使う。
 
   python libero/survey_libero_failures.py --out <dir> --n-action-steps 6
   python libero/survey_libero_failures.py --out <dir> --n-action-steps 6 --suites libero_spatial --tasks 0 --trials 2    動作の確かめ

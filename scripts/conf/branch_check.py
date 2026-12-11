@@ -131,12 +131,12 @@ def self_diff(la, lb) -> dict:
 
 
 def frames_of(render_log) -> dict:
-    """{(カメラ, こまの番号): (色の指紋, 深度の指紋)}。"""
+    """{(カメラ, フレームの番号): (色の指紋, 深度の指紋)}。"""
     return {(e[0], e[1]): (e[2], e[3]) for e in render_log}
 
 
 def render_diff(la, lb) -> dict:
-    """2 つの試行で、同じカメラ・同じこまの番号の描画を比べる（物理が同じ区間なら同じ画像のはず）。"""
+    """2 つの試行で、同じカメラ・同じフレームの番号の描画を比べる（物理が同じ区間なら同じ画像のはず）。"""
     fa, fb = frames_of(la), frames_of(lb)
     common = sorted(set(fa) & set(fb), key=lambda k: (k[1], k[0]))
     rgb = [k for k in common if fa[k][0] != fb[k][0]]
@@ -220,7 +220,7 @@ def build(cfg, ckpt, s: int = 6):
         from recovla.runtime.runner import PolicyRuntime, disable_rtc_for, enable_rtc_for
         rt_cfg, act, rtv = cfg["runtime"], cfg["actuation"], cfg["runtime_v2"]
 
-        def make_runtime(io, setup):                          # scripts/96_s4_resume.py の Engine.init_run の make_runtime と同じ組み立て（安全フィルタなし）
+        def make_runtime(io, setup):                          # 前回の課題の評価と同じ実行系の組み立て（安全フィルタなし）
             if "pol" not in cache:
                 cache["pol"] = SensorPolicy(str(ckpt), setup, Motion(setup).hand_pose)
             pol = cache["pol"]
@@ -259,7 +259,7 @@ def run(cfg, make_runtime, lay, tgt, seed, time_limit):
     from recovla.harness.loop import run_policy_trial
     world, suite = V.make_eval_world(cfg)                     # 試行ごとに世界を作り直す（前の試行の状態を持ち越さない）
     SELF_LOG.clear()
-    suite.render_log = []                                     # こまごとの描画の指紋と描き直しの回数
+    suite.render_log = []                                     # フレームごとの描画の指紋と描き直しの回数
     try:
         meta, arrays, rlog = run_policy_trial(world, suite, make_runtime, lay, tgt, seed, time_limit_s=time_limit, cfg=cfg)
         m, d = world.model, world.data
@@ -273,7 +273,7 @@ def run(cfg, make_runtime, lay, tgt, seed, time_limit):
 
 
 def same_arrays(a, b, upto_time=None) -> dict:
-    """真値の記録の全欄を比べる。upto_time を渡すとその時刻より前のこまだけ。返り値は欄ごとの一致と、最初に違ったこまの時刻。"""
+    """真値の記録の全欄を比べる。upto_time を渡すとその時刻より前のフレームだけ。返り値は欄ごとの一致と、最初に違ったフレームの時刻。"""
     ta, tb = a["sim_time"], b["sim_time"]
     out, first = {}, None
     for k in a:

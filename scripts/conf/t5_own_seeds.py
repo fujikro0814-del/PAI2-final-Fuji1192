@@ -345,9 +345,9 @@ def main(argv=None) -> int:
     if a.counts:
         return counts()
     if OUT.exists():
-        raise SystemExit(f"STOP: 出力が既にある（本実行は 1 回だけ）: {OUT}")
+        raise SystemExit(f"STOP: 出力が既にある（上書きしない）: {OUT}")
     if not XFILE.exists():
-        raise SystemExit("STOP: 先に --counts を実行して追従度を固定する")
+        raise SystemExit("STOP: 先に --counts を実行して、追従度を t5_own_x.json に書く")
     fixed = json.loads(XFILE.read_text(encoding="utf-8"))
     S = MA.load_scores("MAIN")
     sts, drop = states(S)
@@ -356,7 +356,7 @@ def main(argv=None) -> int:
         for lv in CONDS:
             v0, v1 = fixed["x"][m][lv], x[m][lv]
             if v0 is None or v1 is None or abs(v0 - v1) > 1e-12:
-                raise SystemExit(f"STOP: 固定した追従度と合わない: {m} {lv} {v0} {v1}")
+                raise SystemExit(f"STOP: t5_own_x.json の追従度と合わない: {m} {lv} {v0} {v1}")
     rows, drop2 = outcome_rows(S, sts)
     res = {"script": "t5_own_seeds.py", "sha256": {n: sha(HERE / n) for n in DEPS}, "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
            "note": "事後・探索（登録の外）。5 方策を合わせた成功率は既に見ている。S11・SW1 の記録は読まない。",

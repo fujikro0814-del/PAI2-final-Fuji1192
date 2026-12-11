@@ -1,6 +1,6 @@
 """LIBERO の基準ロールアウトと分岐ロールアウトの記録から、失敗の類型の表と試行の対を作り、成否を比べる。
 
-ほかの台本が使う関数：試行の計画（make_plan）、json の読み込み（read_json）、Wilson の区間（wilson）、
+ほかのスクリプトが使う関数：試行の計画（make_plan）、json の読み込み（read_json）、Wilson の区間（wilson）、
 基準ロールアウトの記録だけから作る失敗の類型の表（types_table・summarize_types）、分岐点ごとの対（collect_pairs・collect_bo）。
 類型は EMPTY（空把持。値は「非把持型」）、HELD（把持後停止。値は「把持停滞型」）、OTHER_OBJ（別の物体を握った）、
 PRIOR_DROP（失敗した把持の試みより前に運搬中の落下があった試行）など。分岐点は B1＝グリッパが閉じ始めた後の最初の推論、
@@ -578,14 +578,14 @@ def write_out(res, d, types_only):
 def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--exp", choices=sorted(EXPS), help="famL（主の設定）か famL_sec（副の設定）")
-    ap.add_argument("--types-only", action="store_true", help="前半だけから型の表と初期状態を足す判定を出す（成否は読まない）")
+    ap.add_argument("--types-only", action="store_true", help="基準ロールアウトだけから型の表と初期状態を足す判定を出す（成否は読まない）")
     ap.add_argument("--quiet", action="store_true", help="数を画面に出さない（ファイルには書く）")
-    ap.add_argument("--selftest", action="store_true", help="偽データで計算を確かめる（本番の記録は読まない）")
+    ap.add_argument("--selftest", action="store_true", help="偽データで計算を確かめる（実験の記録は読まない）")
     ap.add_argument("--perm", type=int, default=10000)
     ap.add_argument("--dir", default=None, help="開発用：記録のフォルダを上書きする（下見・偽データ）")
     ap.add_argument("--suites", default=None, help="開発用の上書き")
     ap.add_argument("--tasks", default=None, help="開発用の上書き")
-    ap.add_argument("--init", default=None, help="開発用の上書き（本番は初期状態を足す規則で 0-29 か 0-49 に決まる）")
+    ap.add_argument("--init", default=None, help="開発用の上書き（既定では初期状態を足す規則で 0-29 か 0-49 に決まる）")
     return ap
 
 

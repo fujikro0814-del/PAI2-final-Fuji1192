@@ -1,4 +1,4 @@
-﻿# LIBERO の環境を、短いパス（既定 C:\PAI\libero_env）に、ネットワークを使わずに作る。計算機 A・B で同じ台本を使い、同じファイルにそろえる。
+﻿# LIBERO の環境を、短いパス（既定 C:\PAI\libero_env）に、ネットワークを使わずに作る。計算機 A・B で同じスクリプトを使い、同じファイルにそろえる。
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File setup_libero_env.ps1 -Src <folder> [-EnvRoot C:\PAI\libero_env] [-Force]
 #

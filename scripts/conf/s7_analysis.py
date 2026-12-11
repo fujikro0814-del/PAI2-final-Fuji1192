@@ -195,8 +195,8 @@ def control_check(exp: str, ref_exp: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--counts-only", action="store_true")
-    ap.add_argument("--exp", default="S7", help="新しい腕の置き場所（試しは S7SMOKE）")
-    ap.add_argument("--ref-exp", default="MAIN", help="既存の腕の置き場所")
+    ap.add_argument("--exp", default="S7", help="新しい条件の記録の置き場所（outputs/conf/eval の下。試しは S7SMOKE）")
+    ap.add_argument("--ref-exp", default="MAIN", help="既存の条件の記録の置き場所（outputs/conf/eval の下）")
     ap.add_argument("--out", default="", help="出力の json（既定は outputs/conf/eval/<exp>/s7_analysis.json）")
     a = ap.parse_args()
     full = not a.counts_only
@@ -228,7 +228,7 @@ def main() -> int:
         return 0
     fam = {h: compare(rows, ev, x, y) for h, (ev, x, y, _) in FAMILY.items()}
     if any(v["mcnemar_p"] is None for v in fam.values()):
-        raise SystemExit(f"族 S7 の p が欠けた: {fam}")
+        raise SystemExit(f"検定の p が欠けた: {fam}")
     ps = {h: v["mcnemar_p"] for h, v in fam.items()}
     rej = MA.holm(ps, ALPHA)
     for h, (ev, x, y, direction) in FAMILY.items():

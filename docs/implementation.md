@@ -4,7 +4,7 @@
 
 ## 1. ガイダンスの計算
 
-`src/recovla/policy/rtc_guided.py` の `GuidedRTCProcessor` が、LeRobot 0.6.1 の RTCProcessor を置き換える。既定（`jacobian="identity"`）では LeRobot 0.6.1 の `denoise_step` とビット単位で同じ出力になり（`tests/test_rtc_guided.py`）、次元ごとの重みの形（`comp_schedule`。グリッパのみ・並進・回転のみの設定）と、原論文のベクトル・ヤコビアン積（`jacobian="vjp"`）を足してある。設定の定義は `libero/branch_libero.py` の `LEVELS` と `libero/adherence_sample.py` の `EXTRA`。
+`src/recovla/policy/rtc_guided.py` の `GuidedRTCProcessor` が、LeRobot 0.6.1 の RTCProcessor を置き換える。既定（`jacobian="identity"`）では LeRobot 0.6.1 の `denoise_step` とすべての値が同じ出力になり（`tests/test_rtc_guided.py`）、次元ごとの重みの形（`comp_schedule`。グリッパのみ・並進・回転のみの設定）と、原論文のベクトル・ヤコビアン積（`jacobian="vjp"`）を足してある。設定の定義は `libero/branch_libero.py` の `LEVELS` と `libero/adherence_sample.py` の `EXTRA`。
 
 ## 2. LIBERO の試行
 
@@ -21,9 +21,9 @@
 
 ## 3. 解析
 
-`scripts/conf/` の台本が記録を読み、`results/` の JSON を書く。統計の部品は `main_analysis.py`（McNemar の正確検定 `mcnemar`、対応のある差の Newcombe の区間 `newcombe_paired`、Holm 法 `holm`）と `s10_analysis.py`（2 設定の組の比較 `cmp_pair`、課題を単位にしたブートストラップ `boot_diff`）にあり、ほかの台本が読み込む。
+`scripts/conf/` のスクリプトが記録を読み、`results/` の JSON を書く。統計の部品は `main_analysis.py`（McNemar の正確検定 `mcnemar`、対応のある差の Newcombe の区間 `newcombe_paired`、Holm 法 `holm`）と `s10_analysis.py`（2 設定の組の比較 `cmp_pair`、課題を単位にしたブートストラップ `boot_diff`）にあり、ほかのスクリプトが読み込む。
 
-| 台本 | 出力（`results/`） | 説明資料 |
+| スクリプト | 出力（`results/`） | 説明資料 |
 |---|---|---|
 | `s11_analysis.py`、`s11_posthoc_channels.py` | `libero/s11_analysis.json`、`s11_posthoc_channels.json` | 表 2・3 の上の 7 行、4.2・4.3 節、図 1 |
 | `s12_analysis.py` | `libero/s12_analysis.json` | 表 2・3 の * の 2 行、表 4、4.4 節、図 1・5 |
@@ -36,7 +36,7 @@
 
 ## 4. 別の操作課題と実機
 
-別の操作課題（MuJoCo の Franka Panda が立方体を箱へ入れる。SmolVLA 5 方策）は、`conf_data.py`（学習データの生成）→ `conf_train.py`（学習）→ `conf_eval.py`（計画は `configs/conf_eval_*.txt`）→ `s6_analysis.py`・`s7_analysis.py`・`t5_own_seeds.py`（4.8 節）の順。実行には前回の課題のリポジトリの環境とその後に変えたモジュールが要るので、この版では参照用。
+別の操作課題（MuJoCo の Franka Panda が立方体を箱へ入れる。SmolVLA 5 方策）は、`scripts/30_f.py`・`scripts/real/regen_data.py`・`scripts/conf/conf_data.py`（学習データの生成）→ `conf_train.py`（学習）→ `conf_eval.py`（計画は `configs/conf_eval_*.txt`、`run_conf_eval.ps1` で並列に実行）→ `conf_score.py`（採点）→ `s6_analysis.py`・`s7_analysis.py`・`t5_own_seeds.py`（4.8 節）の順。環境と実行系は `src/recovla/`（シミュレーションは `sim/`、実機に合わせたセンサと制限層は `harness/`・`runtime/`、非同期実行と RTC の呼び出しは `runtime/runner.py`・`policy/runner.py`）。制御は 10 Hz（行動 1 つが物理の 50 ステップ）。分岐ロールアウトは推論遅延 4 ステップ・6 ステップごと、説明資料の成功率のフルロールアウトは推論時間の実測の分布（`configs/latency_conf_v1.json`）・8 ステップごと。必要なものと順序は README の「再現に要るもの」。
 
 実機での再生（4.7 節）は、`scripts/real/export_seam_replay.py` が別の操作課題のフルロールアウトの記録から 1 kHz の関節位置の指令を書き出し、`build_seam_bundle.py` が実機側に渡す一式を作る。実機で再生した記録を `seam_real_analysis.py` が読み、チャンク境界から 0.1 秒の手先の加速度の最大値を比べる（`results/real/seam_v1_real.json`）。
 

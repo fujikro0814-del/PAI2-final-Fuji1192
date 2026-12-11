@@ -55,16 +55,20 @@ LIBERO の運搬課題 38、各設定 2,000 試行（方策ごとに 1 シード
 | 置き場所 | 中身 |
 |---|---|
 | `src/recovla/policy/rtc_guided.py` | ガイダンスの計算（LeRobot 0.6.1 の RTCProcessor の子クラス。J = I の計算を再現し、次元ごとの重みの形とベクトル・ヤコビアン積も選べる） |
-| `tests/test_rtc_guided.py` | 上の試験 19 件（LeRobot 0.6.1 の出力とのビット単位の一致など） |
+| `tests/test_rtc_guided.py` | 上の試験 19 件（LeRobot 0.6.1 の出力との完全な一致など） |
 | `libero/branch_libero.py` | LIBERO での決定的な非同期実行と推論時 RTC。基準・分岐・フルロールアウトを実行する（設定の定義 `LEVELS`） |
 | `libero/adherence_sample.py`、`adherence_sample_vjp.py` | ガイダンスなしの記録の再生による追従度と、記録による境界の比（選定法の計算） |
 | `libero/run_*.ps1` | 実行の入口（基準ロールアウト、各設定のフルロールアウト、分岐ロールアウト、記録の再生） |
 | `libero/setup_libero_env.ps1`、`requirements_lock.txt` ほか | LIBERO の環境の構築（版は 111 の固定） |
 | `scripts/conf/s8_analysis.py`〜`s12_analysis.py`、`m1_*.py`、`sel_analysis.py`、`v1_vjp_analysis.py` ほか | 解析（McNemar・Newcombe・Holm・ブートストラップ、順位相関、内挿、選定、試行の数） |
 | `scripts/conf/check_numbers.py`、`check_setting_strength.py` | 説明資料の数字と結果の JSON の照合、設定値から求めた強さ |
-| `scripts/conf/conf_*.py`、`s6_analysis.py`、`s7_analysis.py`、`t5_own_seeds.py` | 別の操作課題（MuJoCo の立方体の箱入れ）の学習・評価・解析（下の注を参照） |
+| `scripts/conf/conf_*.py`、`s6_analysis.py`、`s7_analysis.py`、`t5_own_seeds.py` | 別の操作課題（MuJoCo の立方体の箱入れ）の学習データの生成・学習・評価・解析 |
+| `src/recovla/`（`rtc_guided.py` 以外） | 別の操作課題の環境と実行系（シミュレーション、センサ、制限層、非同期実行、学習データの変換と学習の起動、失敗の判定など） |
+| `scripts/30_f.py`、`scripts/41_results.py`、`scripts/real/regen_data.py` | 別の操作課題の学習データの元（前回の課題の生成の手順）と集計 |
+| `configs/`、`assets/mjcf/` | 別の操作課題の設定（世界・実行系・遅延の分布・評価の計画）と、場面と Panda のモデル（MuJoCo Menagerie） |
+| `env/`、`pyproject.toml` | 別の操作課題の環境の構築（版の固定は `env/requirements-lock.txt`） |
 | `scripts/real/` | 実機での指令の再生（指令の書き出し、実機側の一式、加速度の解析） |
-| `figures/` | 説明資料の図の台本と図 |
+| `figures/` | 説明資料の図のスクリプトと図 |
 | `video/` | 動画の作成（記録の行動の再生と描画、場面の表、読み上げ） |
 | `results/` | 解析の結果の JSON（試行ごとの記録は含まない） |
 | `docs/` | 説明資料（PDF）、実装の解説、README の図 |
@@ -76,7 +80,12 @@ LIBERO の運搬課題 38、各設定 2,000 試行（方策ごとに 1 シード
 - GPU：RTX 4080 SUPER（16 GB）1 枚。π0.5 は `libero/pi05_lowmem.py` で読み込む。1 つの方策の全設定は同じ PC で実行した（計算機が違うと丸め誤差でシミュレーションが分かれるため）。
 - 時間：π0.5 で 1 設定（2,000 試行）あたり約 7.5 時間（1 プロセス、試行を 1 つずつ順に実行）。
 - 含めていないもの：試行ごとの記録（npz）、重み、LIBERO の素材、動画の映像の npz と読み上げの音（`video/replay_render.py` と `video/make_video.py` が作る）。
-- 別の操作課題の台本は参照用：実行には、前回の課題のリポジトリ（PAI-final-Fuji1192）の環境に加えて、その後に変えたモジュールと設定ファイルが要り、この版には含めていない。
+- 別の操作課題（MuJoCo の立方体の箱入れ、SmolVLA 5 方策）：
+  - 環境は `env/setup_env.ps1` でリポジトリの根の下に作る（Python 3.12.14、LeRobot 0.6.1、MuJoCo 3.2.3 ほか。recovla は `pyproject.toml` で editable に入れる）。
+  - 学習の出発点の重みは `lerobot/smolvla_libero`（版 31d453f）と `HuggingFaceTB/SmolVLM2-500M-Video-Instruct`（版 7b375e1）で、Hugging Face のキャッシュの形で `models/hf_home/hub` に置く（含めていない）。学習した 5 方策（1 つ約 0.9 GB）も含めていない。
+  - 順序：学習データの生成（`scripts/30_f.py`・`scripts/real/regen_data.py`・`scripts/conf/conf_data.py`）→ 学習（`conf_train.py`、学習のシード 1000〜1004、行動エキスパートだけを 20,000 ステップ）→ 評価（`run_conf_eval.ps1` と `configs/conf_eval_*.txt`）→ 採点（`conf_score.py`）→ 解析（`s6_analysis.py`・`s7_analysis.py`・`t5_own_seeds.py`）。
+  - 学習データの生成は、前回の課題の出力（生成の計画 `plan.json` など）を、コードの既定の置き場所 `C:\PAI\recovery_vla` から読む（前回の出力は含めていない）。
+  - 条件：制御 10 Hz、チャンクの長さ 50。分岐ロールアウトは推論遅延 4 ステップ・6 ステップごとに推論。説明資料の成功率（各設定 300 試行＝5 方策 × 60 初期状態、1 試行の上限 90 秒）のフルロールアウトは、推論時間を実測の分布（`configs/latency_conf_v1.json`）から引き、8 ステップごとに推論した。
 - 一部の実行（π0.5 のシード 3000〜6000 の基準・分岐ロールアウトなど、2026-11-17 より前）は、この版より前の `branch_libero.py` で行った。2026-11-17 以後の実行と全解析は、ここにある版と同じ内容（コメントだけ書き直した）。
 
 ## AI 支援の使用

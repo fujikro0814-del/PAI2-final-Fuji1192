@@ -10,7 +10,7 @@
   分岐ロールアウトの類型ごとの成功率と比較（compare_block）、分岐点以後のチャンク境界での変化、
     別の操作課題（MuJoCo の立方体の箱入れ）の同じ比較（own_part）。
 読む記録：outputs/libero/ のフルロールアウト（s8_analysis.through_rows と同じ組）と分岐ロールアウト（s8_analysis.b1_rows と同じ組）、
-  別の操作課題の outputs/conf/eval/MAIN。load・jumps・events・seam_block・paired・pct・wilson はほかの台本も使う。
+  別の操作課題の outputs/conf/eval/MAIN。load・jumps・events・seam_block・paired・pct・wilson はほかのスクリプトも使う。
 
   python scripts\\conf\\s8_benefit_side.py
   python scripts\\conf\\s8_benefit_side.py --selftest   変化の数え方を作った記録で確かめる"""

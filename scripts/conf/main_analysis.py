@@ -1,6 +1,6 @@
 """別の操作課題（MuJoCo の立方体の箱入れ、SmolVLA の方策）の採点表から、基準ロールアウトと分岐ロールアウトの組を作り、成否を比べる。
 
-ほかの台本が使う関数：採点表の読み込み（load_scores）、成否の読み取り（boolv）、監査（audit_ok）、把持の試みの類型（classify。
+ほかのスクリプトが使う関数：採点表の読み込み（load_scores）、成否の読み取り（boolv）、監査（audit_ok）、把持の試みの類型（classify。
 EMPTY_TYPES＝空把持、HELD_TYPES＝目標を握った）、持ち上げの指標（lift_measures）、組（pairs・join）、組の集計（mc：McNemar の正確検定と
 差の Newcombe の区間）、McNemar の正確検定（mcnemar）、Newcombe の区間（newcombe_paired）、Holm 法（holm・holm_threshold）、
 傾向のスコア検定（score_trend）、並べ替えの検定（perm_test）。
@@ -327,8 +327,8 @@ def main(argv=None) -> int:
     ap.add_argument("--exp", required=True)
     ap.add_argument("--perm", type=int, default=10000)
     ap.add_argument("--boot", type=int, default=5000)
-    ap.add_argument("--expect-front", type=int, default=300, help="モデルごとの前半の予定の数（0 なら確かめない）")
-    ap.add_argument("--secondary-json", default=None, help="H3b・H5・H8 の p 値（別の台本の出力。{\"H3b\": p, ...}）")
+    ap.add_argument("--expect-front", type=int, default=300, help="モデルごとの基準ロールアウトの予定の数（0 なら確かめない）")
+    ap.add_argument("--secondary-json", default=None, help="H3b・H5・H8 の p 値（別のスクリプトの出力。{\"H3b\": p, ...}）")
     a = ap.parse_args(argv)
     S = load_scores(a.exp)
     models = sorted({k[0] for k in S})

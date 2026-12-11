@@ -327,7 +327,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--select", action="store_true", help="選ぶ初期状態の候補の一覧だけ")
     ap.add_argument("--only", default="", help="<方策>:<種>:<色> を , で（試し。manifest は manifest_only.json）")
-    ap.add_argument("--q1-shift-deg", type=float, default=-130.0, help="作業座標の回し（q1 に足す角度、既定は A8 と同じ −130°）")
+    ap.add_argument("--q1-shift-deg", type=float, default=-130.0, help="作業座標の回し（q1 に足す角度、既定は以前のスクリプトの再生試験と同じ −130°）")
     ap.add_argument("--q1-min", type=float, default=Q1_RANGE[0], help="実機で使ってよい q1 の下限 [rad]")
     ap.add_argument("--q1-max", type=float, default=Q1_RANGE[1], help="実機で使ってよい q1 の上限 [rad]（壁の側）")
     ap.add_argument("--out", default=str(OUT), help="書き出し先")

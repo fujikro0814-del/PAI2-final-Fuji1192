@@ -9,7 +9,7 @@ trials.jsonl に足し、再開のときは飛ばす。ステップごとの進�
 <out>/STOP を作ると次の試行の前に止まる（終了コード 3）。STOP を消して実行し直すと続きから再開する。
 出力（--out）：trials.jsonl（1 試行 1 行）、trials.csv、summary.json・summary.csv（スイートごと・課題ごと・全体）、
 run_meta_<時刻>.json、実行中は RUNNING.pid。方策の置き場所（POLICY_REL）・カメラ名の対応（RENAME_MAP）・試行の記録の読み書きは、
-ほかの台本もここから使う。
+ほかのスクリプトもここから使う。
 
   python libero/run_libero_baseline.py --out <dir>
   python libero/run_libero_baseline.py --out <dir> --suites libero_spatial --tasks 0 --trials 2    動作の確かめ
@@ -165,7 +165,7 @@ def main() -> int:
     ap.add_argument("--no-compile", action="store_true",
                     help="set policy compile_model = False (pi05 config asks for torch.compile, which may fail on Windows)")
     ap.add_argument("--pi05-lowmem", action="store_true",
-                    help="load pi05 with pi05_lowmem.py (lerobot's own loader runs out of commit on the A machine "
+                    help="load pi05 with pi05_lowmem.py (lerobot's own loader runs out of commit memory on a machine with a small page file "
                          "and then silently returns random weights)")
     ap.add_argument("--dry-run", action="store_true",
                     help="build policy, processors and the first env, then exit: no reset, no step, no inference")

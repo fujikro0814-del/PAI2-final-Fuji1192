@@ -8,7 +8,7 @@
 出力のキー T2：分岐点以後で参照チャンクが初めてグリッパを開いた推論で、実行したチャンクが閉じたままだった割合（捕捉、capture）と、
   K の第 0〜19 ステップの平均との順位相関、2 方策をまとめたロジスティック回帰に方策の項を足したときの尤度比の検定。
 読む記録：outputs/libero/<dir>/<設定>_B1/<試行>_tape.npz（9 設定）と基準ロールアウトの類型の表。出力：outputs/libero/s8_t1t2.json。
-chunk_terms・spearman・capture・k_table・collect はほかの台本も使う。
+chunk_terms・spearman・capture・k_table・collect はほかのスクリプトも使う。
 
   python scripts\\conf\\s8_t1t2.py
   python scripts\\conf\\s8_t1t2.py --selftest   K の表と回帰を確かめる"""

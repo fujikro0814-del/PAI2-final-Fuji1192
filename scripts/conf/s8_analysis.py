@@ -8,7 +8,7 @@
 目標近傍の空把持で、E44b5・ZEROSb5 以外の 7 設定の x と成功の傾向のスコア検定、R44b5 対 H44b5・E44b1 対 E44b5 の McNemar の正確検定
   （2 方策の 6 つを Holm 法で調整、family_S8）、ZEROSb5 と E44b5 を通る直線による予測の比べ（family_S8P）、運搬課題のフルロールアウトでの
   E44b5 とガイダンスなしの比較（family_S8T）、類型ごとの成功率などを求め、outputs/libero/s8_analysis.json に書く。
-through_rows・b1_rows（フルロールアウト・分岐ロールアウトの組）、cluster（課題を単位にした感度）、ratio_ci などはほかの台本も使う。
+through_rows・b1_rows（フルロールアウト・分岐ロールアウトの組）、cluster（課題を単位にした感度）、ratio_ci などはほかのスクリプトも使う。
 
   python scripts\\conf\\s8_analysis.py --counts-only   件数と追従度だけを求めて s8_types.json に書く（成否は読まない）
   python scripts\\conf\\s8_analysis.py                 解析する（記録のそろいと、s8_types.json の追従度との一致を確かめてから）
@@ -558,10 +558,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--counts-only", action="store_true")
     ap.add_argument("--selftest", action="store_true")
-    ap.add_argument("--dev", action="store_true", help="開発用：そろいの確かめ・固定した引き戻しとの照合・通しの試行・上限 2 倍を飛ばす")
+    ap.add_argument("--dev", action="store_true", help="開発用：記録のそろいと s8_types.json の x との一致を確かめず、フルロールアウトとステップ数の上限 2 倍の記録を読まない")
     ap.add_argument("--models", default="pi05,sv")
     ap.add_argument("--dirs", default="", help="開発用：読む置き場所（, 区切り。--models は 1 つ）")
-    ap.add_argument("--levels", default=",".join(LEVELS), help="開発用：B1 の腕の水準")
+    ap.add_argument("--levels", default=",".join(LEVELS), help="開発用：分岐点（B1）からの分岐ロールアウトの設定（, 区切り）")
     ap.add_argument("--out", default="", help="開発用：出力の置き場所")
     a = ap.parse_args(argv)
     if a.selftest:
@@ -624,7 +624,7 @@ def main(argv=None) -> int:
             raise SystemExit(f"STOP: 記録がそろっていない: {incomplete}")
         fx = out_dir / "s8_types.json"
         if not fx.exists():
-            raise SystemExit("STOP: 先に --counts-only を実行して、引き戻しを固定する（outputs/libero/s8_types.json）")
+            raise SystemExit("STOP: 先に --counts-only を実行して、当初の指標 x を outputs/libero/s8_types.json に書く")
         fixed = json.loads(fx.read_text(encoding="utf-8"))
         if fixed.get("incomplete"):
             raise SystemExit("STOP: s8_types.json は記録がそろう前のもの。--counts-only をやり直す")
@@ -632,7 +632,7 @@ def main(argv=None) -> int:
             for lv in levels:
                 v0, v1 = fixed["pull_fixed"][m][lv], res["models"][m]["x"][lv]
                 if v0 is None or v1 is None or abs(v0 - v1) > 1e-9:
-                    raise SystemExit(f"STOP: 固定した引き戻しと合わない: {m} {lv} {v0} {v1}")
+                    raise SystemExit(f"STOP: s8_types.json の x と合わない: {m} {lv} {v0} {v1}")
         res["pull_fixed_matches"] = True
     fam, famT, famP, all_b1 = {}, {}, {}, []
     names = {"pi05": ("S8a", "S8c", "S8e", "S8g", "S8i"), "sv": ("S8b", "S8d", "S8f", "S8h", "S8j")}

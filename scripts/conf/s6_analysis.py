@@ -383,8 +383,8 @@ def lib_describe(rows) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--counts-only", action="store_true")
-    ap.add_argument("--exp", default="MAIN", help="自作環境の S6 の腕の置き場所（試しは S6SMOKE）")
-    ap.add_argument("--lib-suffix", default="_S6", help="LIBERO の S6 の置き場所の後ろ（<設定><後ろ>）")
+    ap.add_argument("--exp", default="MAIN", help="別の操作課題の、分岐点の後に設定を替えた条件の記録の置き場所（outputs/conf/eval の下。試しは S6SMOKE）")
+    ap.add_argument("--lib-suffix", default="_S6", help="LIBERO の記録のフォルダ名の末尾（outputs/libero/<LIB の名前><末尾> を読む）")
     a = ap.parse_args()
     full = not a.counts_only
     own, own_drop, own_ended = own_rows(a.exp, full)
@@ -403,7 +403,7 @@ def main() -> int:
     fam = {"S6a": compare(emp, "A", "Ze"), "S6b": compare(emp, "A", "He"), "S6c": compare(emp, "Zl", "Ze"),
            "S6d": compare(lib_all, "A", "Ze"), "S6e": compare(bd, "Z", "H")}
     if any(v["mcnemar_p"] is None for v in fam.values()):
-        raise SystemExit(f"族 S6 の p が欠けた: {fam}")
+        raise SystemExit(f"検定の p が欠けた: {fam}")
     rej = MA.holm({k: v["mcnemar_p"] for k, v in fam.items()}, ALPHA)
     pairs = {"S6a": ("A", "Ze"), "S6b": ("A", "He"), "S6c": ("Zl", "Ze"), "S6d": ("A", "Ze"), "S6e": ("Z", "H")}
     for k, (x, y) in pairs.items():

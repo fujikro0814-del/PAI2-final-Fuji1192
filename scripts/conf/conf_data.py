@@ -1,4 +1,4 @@
-"""学習データを作る：MuJoCo の立方体の箱入れ課題（手先のヨーあり、configs/conf_v1.yaml）で、前回の課題と同じ指定の教示を台本で生成し、データセットに変換して照合する。CPU だけ。
+"""学習データを作る：MuJoCo の立方体の箱入れ課題（手先のヨーあり、configs/conf_v1.yaml）で、前回の課題と同じ指定の教示をスクリプトで生成し、データセットに変換して照合する。CPU だけ。
 
   python scripts\\conf\\conf_data.py plan                    前回の課題の計画を写す（outputs/conf/data/plan.json）
   python scripts\\conf\\conf_data.py pilot [--workers 6]     試しの 30 本（通常 10・A 10・C 10）：生成、変換と照合、ヨーの点検
@@ -7,9 +7,9 @@
 
 - R ＝ 通常の教示 240 本 ＋ 回復の教示 90 本（A：掴み損ねからの回復 60、C：置き外しからの回復 30）、
   N ＝ 同じ通常 240 本 ＋ 回復と同じ配置・目標の通常 90 本。学習に使ったのは --layer hover2 の R（conf_train.py --data hover2）。
-- 確かめ（gate）：捨てた割合 ≤ 10 %、変換と照合が通る、回復 90 本がそろう、こま数が前回の課題の R・N の ±20 % 以内、
+- 確かめ（gate）：捨てた割合 ≤ 10 %、変換と照合が通る、回復 90 本がそろう、フレーム数が前回の課題の R・N の ±20 % 以内、
   drz の標準偏差が 0 でない（noyaw は 0）。
-- --layer（VARIANTS）：yaw は手のヨーを物に合わせてから掴む台本、noyaw はヨーを切る、hover・hover2 は物の真上に来てから手首を回す、
+- --layer（VARIANTS）：yaw は手のヨーを物に合わせてから掴むスクリプト、noyaw はヨーを切る、hover・hover2 は物の真上に来てから手首を回す、
   hovercue・hovercue2 はそれに手首画像からの向きの手がかりを足す。gen-x2 は通常の教示を 240 本足して量を 2 倍にする。
 - 生成・変換・照合・1 本の性質は scripts/real/regen_data.py の関数をそのまま使う（場所の定数だけ替える）。"""
 import argparse
@@ -175,13 +175,13 @@ VARIANTS = {   # gen-data（--layer）と gen-x2 の違い：世界の層・生�
               "rule": "no yaw, configs/conf_v1.yaml + conf_noyaw.yaml"},
     "x2": {"layer": "yaw", "run": "CONF_x2_data", "ds": "confx2", "out": "data_x2.json", "drz": "nonzero", "scale": 2,
            "rule": "wrist yaw, configs/conf_v1.yaml, twice the episodes"},
-    # hover：台本が物の真上に来てから手首を回す。hovercue：同じ生成に手首画像からの向きの手がかりを足す
+    # hover：スクリプトが物の真上に来てから手首を回す。hovercue：同じ生成に手首画像からの向きの手がかりを足す
     "hover": {"layer": "hover", "run": "CONF_hv_data", "ds": "confhv", "out": "data_hover.json", "drz": "nonzero", "scale": 1,
               "rule": "wrist yaw rotated above the object, configs/conf_v1.yaml + conf_hover.yaml"},
     "hovercue": {"layer": "hover", "run": "CONF_hvc_data", "ds": "confhvc", "out": "data_hover_cue.json", "drz": "nonzero",
                  "scale": 1, "yaw_cue": True,
                  "rule": "wrist yaw rotated above the object, configs/conf_v1.yaml + conf_hover.yaml, with the wrist yaw cue"},
-    # hover2・hovercue2：A の横ずらしの注入が hover でも働く台本で、hover・hovercue と同じ指定を作り直したもの
+    # hover2・hovercue2：A の横ずらしの注入が hover でも働くスクリプトで、hover・hovercue と同じ指定を作り直したもの
     "hover2": {"layer": "hover", "run": "CONF_hv2_data", "ds": "confhv2", "out": "data_hover2.json", "drz": "nonzero", "scale": 1,
                "rule": "wrist yaw rotated above the object, configs/conf_v1.yaml + conf_hover.yaml (A lateral fixed, 5c94d31)"},
     "hovercue2": {"layer": "hover", "run": "CONF_hvc2_data", "ds": "confhvc2", "out": "data_hover_cue2.json", "drz": "nonzero",
@@ -295,7 +295,7 @@ def cmd_gen_data(a) -> int:
             "recovery_90_present": sum(r["got"] for r in cell_rows) == sum(c[2] for c in cells) and all(r["short"] == 0 for r in cell_rows)}
     drz_key = "drz_std_nonzero" if V["drz"] == "nonzero" else "drz_std_zero"
     for k, ds in datasets.items():
-        ratio = ds["frames"] / (src[k]["frames"] * V["scale"]) if ds.get("frames") else None    # x2 は前回の課題のこま数の 2 倍と比べる
+        ratio = ds["frames"] / (src[k]["frames"] * V["scale"]) if ds.get("frames") else None    # x2 は前回の課題のフレーム数の 2 倍と比べる
         gate[f"{k}_verify_pass"] = ds["convert_exit"] == 0 and ds["verify_exit"] == 0 and ds["verify_pass"]
         gate[f"{k}_frames"] = {"new": ds.get("frames"), "submission": src[k]["frames"], "scale": V["scale"],
                                "ratio": round(ratio, 4) if ratio else None}
@@ -325,7 +325,7 @@ def cmd_gen_data(a) -> int:
     if var == "yaw" and dst.is_file() and not a.resume:
         raise SystemExit(f"{dst} がすでにある（消さずに止める）")
     dst.write_text(json.dumps(out, ensure_ascii=False, indent=2, default=str), encoding="utf-8", newline="\n")
-    print(f"[conf] 関門（{V['out']}）: {'通過' if gate['pass'] else '外れ'}", flush=True)
+    print(f"[conf] データの確かめ（{V['out']}）: {'通過' if gate['pass'] else '外れ'}", flush=True)
     for k in keys:
         print(f"  {k}: {gate.get(k)}", flush=True)
     return 0 if gate["pass"] else 1
@@ -345,7 +345,7 @@ def main(argv=None) -> int:
         s.add_argument("--resume", default=None)
         if nm == "gen-data":
             s.add_argument("--layer", choices=("yaw", "noyaw", "hover", "hovercue", "hover2", "hovercue2"), default="yaw",
-                           help="noyaw: ヨーを切る（configs/conf_noyaw.yaml）、hover: 台本が物の真上で回す（conf_hover.yaml）、"
+                           help="noyaw: ヨーを切る（configs/conf_noyaw.yaml）、hover: スクリプトが物の真上で回す（conf_hover.yaml）、"
                                 "hovercue: hover に手首画像の向きの手がかりを足す、hover2・hovercue2: 横ずらしの直しの後の作り直し")
         if nm != "pilot":
             s.add_argument("--dry", action="store_true", help="生成しない: 数と必要数だけ出す")

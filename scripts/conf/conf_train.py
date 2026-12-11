@@ -22,9 +22,9 @@ OUT = ROOT / "outputs" / "conf"
 DATA = OUT / "data" / "data.json"
 DATA_VARIANTS = {"base": ("data.json", ""), "x2": ("data_x2.json", "x2"), "noyaw": ("data_noyaw.json", "ny"),
                  "hover": ("data_hover.json", "hv"), "hovercue": ("data_hover_cue.json", "hvc"),
-                 "hover2": ("data_hover2.json", "hv2"), "hovercue2": ("data_hover_cue2.json", "hvc2")}   # hover2・hovercue2：A の横ずらしの注入が hover でも働く台本で作り直したデータ
+                 "hover2": ("data_hover2.json", "hv2"), "hovercue2": ("data_hover_cue2.json", "hvc2")}   # hover2・hovercue2：A の横ずらしの注入が hover でも働くスクリプトで作り直したデータ
 # --data → (outputs/conf/data の中のファイル, 実行名の末尾の印)。x2：ヨーあり 2 倍の量、noyaw：ヨーなし、
-# hover：台本が物の真上で手首を回す、hovercue：それに手首画像からの向きの手がかりを足す（conf_data.py の VARIANTS）
+# hover：スクリプトが物の真上で手首を回す、hovercue：それに手首画像からの向きの手がかりを足す（conf_data.py の VARIANTS）
 LAYER_NOTES = {"noyaw": "no yaw, configs/conf_v1.yaml + conf_noyaw.yaml",
                "hover": "wrist yaw rotated above the object, configs/conf_v1.yaml + conf_hover.yaml",
                "hovercue": "wrist yaw rotated above the object + wrist yaw cue, configs/conf_v1.yaml + conf_hover.yaml",
@@ -42,7 +42,7 @@ def dataset_of(kind: str, data: str = "base") -> dict:
     p = OUT / "data" / DATA_VARIANTS[data][0]
     d = json.loads(p.read_text(encoding="utf-8"))
     if not d["gate"]["pass"]:
-        raise SystemExit(f"{p} の関門が通っていない（学習しない）")
+        raise SystemExit(f"{p} のデータの確かめが通っていない（学習しない）")
     ds = d["datasets"][kind]
     if not (ds["convert_exit"] == 0 and ds["verify_exit"] == 0 and ds["verify_pass"]):
         raise SystemExit(f"{kind} の変換・照合が通っていない")
@@ -56,7 +56,7 @@ def build(kind: str, seed: int, smoke: bool, dataset: str = None, data: str = "b
         raise SystemExit(f"{src} が課題の元の設定 {orig} と違う")
     base = json.loads(src.read_text(encoding="utf-8"))
     if dataset and not smoke:
-        raise SystemExit("--dataset は --smoke のときだけ（本番は data.json のデータ）")
+        raise SystemExit("--dataset は --smoke のときだけ（ほかは data.json のデータを使う）")
     ds = {"dataset": dataset} if dataset else dataset_of(kind, data)
     layer = LAYER_NOTES.get(data, "wrist yaw, configs/conf_v1.yaml")
     cfg = dict(base, dataset=str(config.path(ds["dataset"])), seed=int(seed),
@@ -122,9 +122,9 @@ def main(argv=None) -> int:
         s.add_argument("kind", choices=("N", "R"))
         s.add_argument("seed", type=int, choices=SEEDS)
         s.add_argument("--smoke", action="store_true", help="200 手だけ（起動の確かめ）")
-        s.add_argument("--dataset", default=None, help="smoke だけ: 使うデータセット（例 outputs/datasets/CONF_pilot_<日時>）")
+        s.add_argument("--dataset", default=None, help="--smoke のときだけ: 使うデータセット（例 outputs/datasets/CONF_pilot_<日時>）")
         s.add_argument("--data", choices=tuple(DATA_VARIANTS), default="base",
-                       help="x2: data_x2.json（ヨーあり 2 倍）、noyaw: data_noyaw.json（ヨーなし）。11/1 関門 2 の切り分け")
+                       help="使う生成のデータ。x2: data_x2.json（ヨーあり 2 倍）、noyaw: data_noyaw.json（ヨーなし）、hover 系は conf_data.py の VARIANTS")
     sub.add_parser("status")
     a = ap.parse_args(argv)
     if a.cmd == "start":

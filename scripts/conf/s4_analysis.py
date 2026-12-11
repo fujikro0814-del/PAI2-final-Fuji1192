@@ -1,6 +1,6 @@
 """π0.5 の LIBERO の分岐ロールアウトを読み、失敗の類型の群ごとに、ガイダンスなしと設定の成否を対で比べる。
 
-ほかの台本が使う関数：type_rows（失敗の類型の表に、空把持の手先と目標の距離・計画の種類を足す）、group（near＝目標近傍の空把持、
+ほかのスクリプトが使う関数：type_rows（失敗の類型の表に、空把持の手先と目標の距離・計画の種類を足す）、group（near＝目標近傍の空把持、
 far＝目標から離れた空把持、held＝把持後停止、other_obj＝別の物体を握った）、counts、compare（同じ試行の 2 条件の対応のある比較）、
 rates（成功率と Wilson の区間）、mcn・verdict（McNemar の正確検定の判定）、plan_kind・plan_shares（前チャンクと新しいチャンクの計画の比べ）。
 
@@ -386,12 +386,12 @@ def sha(p: Path) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--counts-only", action="store_true")
-    ap.add_argument("--dirs", default=None, help="開発用：読む置き場所（カンマ区切り）。既定は 22.13 の規則で決める")
+    ap.add_argument("--dirs", default=None, help="開発用：読む置き場所（カンマ区切り）。既定は、件数が足りるまでシードのフォルダを順に足して決める")
     ap.add_argument("--suites", default=",".join(SUITES))
     ap.add_argument("--tasks", default=TASKS)
     ap.add_argument("--init", default=INITS)
-    ap.add_argument("--no-rule", action="store_true", help="開発用：22.13 の規則を当てず、--dirs をそのまま使う")
-    ap.add_argument("--no-famM", action="store_true", help="開発用：族 M の型の構成を数えない")
+    ap.add_argument("--no-rule", action="store_true", help="開発用：件数が足りるまでフォルダを足す規則を当てず、--dirs をそのまま使う")
+    ap.add_argument("--no-famM", action="store_true", help="開発用：SmolVLA の基準ロールアウト（famM）の類型の構成を数えない")
     a = ap.parse_args(argv)
     plan = F.make_plan(a.suites.split(","), a.tasks, a.init)
     full = not a.counts_only
@@ -440,7 +440,7 @@ def main(argv=None) -> int:
         print(json.dumps({k: res[k] for k in ("dirs", "rule_22_12_22_13", "S4d_prediction")}, ensure_ascii=False, indent=1, default=float)[:20000])
         return 0
     if not rule["complete"] and not a.no_rule:
-        raise SystemExit(f"STOP: 22.13 の規則で使う前半がそろっていない: {rule}")
+        raise SystemExit(f"STOP: 件数の規則で使う基準ロールアウトの記録がそろっていない: {rule}")
     b1, bo, fronts_all = [], [], []
     for d in used:
         rows, fronts = loaded[d]

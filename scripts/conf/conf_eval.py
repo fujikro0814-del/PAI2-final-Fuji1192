@@ -68,7 +68,7 @@ SUBMISSION_RUNS = {"Rreal": "train_Rreals1000_20261014-082146_20261014-082146",
 
 MODEL_RE = re.compile(r"conf([RN])(\d+)(x2|ny|hvc2|hvc|hv2|hv)?")
 MODEL_LAYER = {None: True, "x2": True, "ny": "noyaw", "hv": "hover", "hvc": "hover", "hv2": "hover", "hvc2": "hover"}
-# 名前の末尾 → V.load_config に渡す conf の層（True：configs/conf_v1.yaml、noyaw：ヨーを切る conf_noyaw.yaml も重ねる、hover：台本が
+# 名前の末尾 → V.load_config に渡す conf の層（True：configs/conf_v1.yaml、noyaw：ヨーを切る conf_noyaw.yaml も重ねる、hover：スクリプトが
 # 物の真上で手首を回したデータの重みで、評価の世界は conf_v1 と同じ）。hvc の向きの手がかりは、重みの conversion.json から実行系が足す
 
 
@@ -110,12 +110,12 @@ def trial_list(spec: str) -> list:
 
 def level_of(name: str, jacobian: str, mask_padding: bool) -> dict:
     if name not in LEVELS:
-        raise SystemExit(f"水準 {name!r} は {list(LEVELS)} のどれか")
+        raise SystemExit(f"設定 {name!r} は {list(LEVELS)} のどれか")
     lv = LEVELS[name]
     if lv is None:
         return None
     if ("jacobian" in lv or "mask_padding" in lv) and (jacobian != "identity" or mask_padding):
-        raise SystemExit(f"水準 {name} はヤコビアン・マスクを自分で決めるので、--jacobian・--mask-padding と一緒に使わない")
+        raise SystemExit(f"設定 {name} はヤコビアン・マスクを自分で決めるので、--jacobian・--mask-padding と一緒に使わない")
     return {**lv, "jacobian": lv.get("jacobian", jacobian), "mask_padding": bool(lv.get("mask_padding", mask_padding))}
 
 
@@ -362,8 +362,8 @@ NAT_KINDS = ("grasp_miss", "drop_table", "drop_other")       # 自然な失敗�
 def natural_event(arrays, meta: dict) -> dict:
     """基準ロールアウト（ガイダンスなし・誘発なし）の記録から最初の自然な失敗を探し、誘発の記録（meta["induce"]）と同じ形にする。
     - 掴み損ね（NAT_GM）：始まり t_fire は閉じた時刻（info.t_closed）、確定 t_established は閉じてから grasp_window_s の間持ち上がらない時刻
-    - 落下（NAT_DROP）：始まりは最後に把持していたこま（指先から held_dist_m 以内で閉じていた最後のこま）の次、確定は静止の時刻。
-      離したときのグリッパの指令（開いた／閉じたまま）と、最後に把持していたこまの高さを info に入れる
+    - 落下（NAT_DROP）：始まりは最後に把持していたフレーム（指先から held_dist_m 以内で閉じていた最後のフレーム）の次、確定は静止の時刻。
+      離したときのグリッパの指令（開いた／閉じたまま）と、最後に把持していたフレームの高さを info に入れる
     成功の時刻（なければ記録の終わり）より後は見ない。失敗がなければ fired = False（reason no_failure）。"""
     from recovla.eval.failure_detect import _CFG as FCFG, detect_trial
     from recovla.sim import frames
@@ -595,7 +595,7 @@ def cmd_s6(a) -> int:
     """s6：記録を再生し、分岐点の後の推論から設定を替えて続ける。--part first は --src-exp の <方策>/E44b5_NAT_S3A から S6_FIRST の条件、
     --part bd は --src-exp の naive_NAT が自然な落下（NAT_DROP）の種で、BD から S6_BD の設定。書き出しは --exp。済んだ試行は飛ばす。"""
     if a.latency != "fixed" or a.jacobian != "identity" or a.mask_padding:
-        raise SystemExit("S6 は遅延の固定・J = I・マスクなし（主設定と同じ）")
+        raise SystemExit("s6 は一定の遅延（--latency fixed）・J = I・マスクなしで使う（分岐ロールアウトと同じ）")
     ev = Evaluator(a)
     src = OUT / a.src_exp / a.model
     base = OUT / a.exp / a.model
@@ -618,7 +618,7 @@ def cmd_s6(a) -> int:
         levels = [x for x in a.bd_levels.split(",") if x] or list(S6_BD)
         for lv in levels:
             if LEVELS.get(lv) is None:
-                raise SystemExit(f"--bd-levels {lv!r}: RTC の水準を {list(LEVELS)} から")
+                raise SystemExit(f"--bd-levels {lv!r}: RTC の設定を {list(LEVELS)} から")
         front = src / "naive_NAT"
         trials = [t for t in trials if done(front, t[0], t[2]) and
                   (json.loads(trial_paths(front, t[0], t[2])["meta"].read_text(encoding="utf-8")).get("induce") or {}).get("kind") == "NAT_DROP"]
@@ -653,13 +653,13 @@ def cmd_branch(a) -> int:
     if bd and a.induce != "NAT":
         raise SystemExit("--bd-levels（決定点の分岐）は --induce NAT だけ")
     if not specs or specs[0] != ("naive", None):
-        raise SystemExit("--levels の先頭は naive（共通の前半を作る条件。@ の上限はつけない）")
+        raise SystemExit("--levels の先頭は naive（共通の基準ロールアウトを作る条件。@ の上限はつけない）")
     if any(lv == "naive" for lv, _ in specs[1:] + b2 + bd):
-        raise SystemExit("naive は --levels の先頭だけ（B2・BD の naive は前半の試行そのもの）")
+        raise SystemExit("naive は --levels の先頭だけ（B2・BD の naive は基準ロールアウトそのもの）")
     for lv, _ in specs + b2 + bd:
         level_of(lv, a.jacobian, a.mask_padding)
     if a.latency != "fixed":
-        raise SystemExit("分岐ロールアウト法は遅延の固定（--latency fixed）で使う（実測遅延では分岐点の後の遅れが方式で違う）")
+        raise SystemExit("分岐ロールアウト法は一定の遅延（--latency fixed）で使う（実測遅延では分岐点の後の遅れが方式で違う）")
     ev = Evaluator(a)
     base = OUT / a.exp / a.model
     tail = "" if a.induce == "P1" else f"_{a.induce}"             # P1 は <設定>、NAT は <設定>_NAT
@@ -675,7 +675,7 @@ def cmd_branch(a) -> int:
     s3 = None
     if a.s3:                                                      # --s3：分岐点からの条件を A・B・C の 3 つにする
         if not nat or len(specs) != 2 or b2 or bd or a.shadow:
-            raise SystemExit("--s3 は --induce NAT、--levels naive,<水準 1 つ>、B2・BD・--shadow なし（A に影の推論が入る）")
+            raise SystemExit("--s3 は --induce NAT、--levels naive,<設定 1 つ>、B2・BD・--shadow なし（A に参照チャンクの推論が入る）")
         lv3 = specs[1][0]
         d0 = dirs[("B1", lv3)]
         s3 = {"lv": lv3, "orig_a": d0, "dirs": {c: d0.with_name(d0.name + f"_S3{c}") for c in "ABC"}}
@@ -830,7 +830,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     for nm in ("branch", "full", "s6"):
         s = sub.add_parser(nm)
-        s.add_argument("--exp", required=True, help="実験の名前（記録の置き場所。例 DEV）")
+        s.add_argument("--exp", required=True, help="実験の名前（記録の置き場所。例 MAIN）")
         s.add_argument("--model", required=True)
         s.add_argument("--trials", required=True, help="induced:<始めの種>:<数> か natural:<始めの種>:<配置の数>")
         s.add_argument("--shard", default="0/1", help="i/n: 試行の並びの i 番目から n 個おきに回す（並列の分担）")
@@ -838,33 +838,33 @@ def main(argv=None) -> int:
         s.add_argument("--mask-padding", action="store_true")
         s.add_argument("--latency", choices=("fixed", "measured"), default="fixed")
         s.add_argument("--s", type=int, default=None, help=f"実行ホライズン（省くと fixed は 6、measured は {B.MEASURED_S}）")
-        s.add_argument("--time-limit", type=float, default=TIME_LIMIT_S, help="単発の制限 [s]（既定 60＝dev。本番は 90）")
+        s.add_argument("--time-limit", type=float, default=TIME_LIMIT_S, help="1 試行の時間の上限 [s]（既定 60。記録した実験では 90）")
         if nm == "branch":
             s.add_argument("--levels", required=True,
-                           help=f"水準を , で（先頭は naive）。@N で最初の N 種だけ（例 E44b5arm@60）。{','.join(LEVELS)}")
+                           help=f"設定を , で（先頭は naive）。@N で最初の N 種だけ（例 E44b5arm@60）。{','.join(LEVELS)}")
             s.add_argument("--b2-levels", default="",
-                           help="失敗の確定の後の分岐点 B2 で回す水準（, と @N。置き場所は <水準>_B2。同じ前半の試行を使う）")
+                           help="失敗の確定の後の分岐点 B2 から実行する設定（, と @N。置き場所は <設定>_B2。同じ基準ロールアウトを使う）")
             s.add_argument("--p1-offset", type=float, default=None,
-                           help="P1 のずれの大きさ [m] を固定する（既定は configs の 0.025〜0.035 から乱数）。置き場所は <水準>_P1off<mm>mm")
+                           help="P1 のずれの大きさ [m] を指定する（既定は configs の 0.025〜0.035 から乱数）。置き場所は <設定>_P1off<mm>mm")
             s.add_argument("--bd-levels", default="",
-                           help="--induce NAT の副: 失敗を起こした指令を出した推論（決定点）で分岐する水準（置き場所は <水準>_NAT_BD）")
+                           help="--induce NAT のとき: 失敗を起こした指令を出した推論（BD）から実行する設定（置き場所は <設定>_NAT_BD）")
             s.add_argument("--shadow", action="store_true",
-                           help="S2（11/10）: RTC の推論のたびにガイダンスなしのチャンクも控える（_chunks.npz の shadow_post）。"
-                                "置き場所は <水準>…_SH、前の記録との一致を meta の shadow_check に書く")
+                           help="RTC の推論のたびにガイダンスなしのチャンク（参照チャンク）も記録する（_chunks.npz の shadow_post）。"
+                                "置き場所は <設定>…_SH、前の記録との一致を meta の shadow_check に書く")
             s.add_argument("--s3", action="store_true",
-                           help="S3（11/11、事前登録 18 節）: B1 の腕を A（RTC＋影）・B（n_R のグリッパ成分を影に）・"
-                                "C（n_R のチャンクを影に）の 3 本に。置き場所は <水準>_NAT_S3A・_S3B・_S3C")
+                           help="B1 からの条件を A（RTC＋参照チャンク）・B（n_R のグリッパ成分を参照チャンクに）・"
+                                "C（n_R のチャンクを参照チャンクに）の 3 つにする。置き場所は <設定>_NAT_S3A・_S3B・_S3C")
             s.add_argument("--only-kind", default="",
-                           help="--induce NAT で、前の前半の記録の失敗の種類がこれ（例 NAT_GM）の種だけ回す")
+                           help="--induce NAT で、前の基準ロールアウトの記録の失敗の種類がこれ（例 NAT_GM）の種だけ実行する")
             s.add_argument("--induce", choices=("P1", "NAT"), default="P1",
                            help="P1: 把持失敗の誘発。"
-                                "NAT: 誘発なしの naive の最初の自然な失敗で分岐（置き場所は <水準>_NAT）")
+                                "NAT: 誘発なしの naive の最初の自然な失敗で分岐（置き場所は <設定>_NAT）")
         elif nm == "s6":
             s.add_argument("--part", choices=("first", "bd"), required=True,
-                           help="first: 最初の失敗の切り替えの腕（S3 の腕 A の記録から）、bd: 運搬中の誤った開放の決定点の腕")
-            s.add_argument("--src-exp", default="MAIN", help="読む記録の実験（S3 の腕 A・前半の記録）")
-            s.add_argument("--arms", default="", help=f"first の腕（, 区切り、既定は全部）: {','.join(S6_FIRST)}（試しだけ {','.join(S6_CHECK)}）")
-            s.add_argument("--bd-levels", default="", help=f"bd の水準（既定 {','.join(S6_BD)}）")
+                           help="first: 最初の失敗での切り替えの条件（--s3 の条件 A の記録から）、bd: 運搬中の誤った開放の決定点（BD）からの条件")
+            s.add_argument("--src-exp", default="MAIN", help="読む記録の実験（--s3 の条件 A・基準ロールアウトの記録）")
+            s.add_argument("--arms", default="", help=f"first の条件（, 区切り、既定は全部）: {','.join(S6_FIRST)}（確かめ用 {','.join(S6_CHECK)}）")
+            s.add_argument("--bd-levels", default="", help=f"bd の設定（既定 {','.join(S6_BD)}）")
             s.add_argument("--only", default="", help="この種だけ（<種>_<色> を , 区切り。試し用）")
             s.add_argument("--limit", type=int, default=0, help="分担の中の最初の N 件だけ（試し用）")
         else:

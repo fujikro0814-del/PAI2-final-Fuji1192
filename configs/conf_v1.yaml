@@ -1,0 +1,22 @@
+# ヨーありの層：手先のヨー（物の向きに手を合わせる回転）を足す設定。v3_real の上に重ねる（harness/v3_real.load_config(conf=True)）。
+# 課題の設定は変えない。ここに書いたものだけが、この層の生成・評価で替わる。
+
+sensor:
+  offsamples: 0              # 描画の MSAA を切る（影と MSAA の組み合わせで画素が非決定的に変わるため）
+
+eval:
+  P1:
+    axis: hand               # 把持失敗の誘発でずらす向き＝発動の時点の手の x 軸（手が回っても指の閉じる向きと直交。eval/induce.py）
+
+runtime_v2:
+  yaw_action: true           # 実行系が行動の drz を手先のヨーの角速度として使う（runtime/runner.py の PolicyRuntime）
+
+expert:
+  yaw:                       # 生成のスクリプトの手先のヨー（expert/script.py の Expert._yaw_plan、expert/yaw.py）
+    enabled: true
+    gain_per_s: 4.0          # 位置と同じ比例の利得
+    rate: 0.8                # 角速度の上限 [rad/s]（speed_scale を掛ける。Motion の上限 1.0 の内側）
+    close_tol_deg: 2.0       # 向きの残りがこれ以内になるまで閉じない
+    descend_tol_deg: 5.0     # 向きの残りがこれより大きい間は下ろさない
+    home_tol_deg: 2.0        # 待機位置で始めの向きに戻ったとみなす幅（ここまで戻すまで終わらない）
+    period_deg: 90.0         # 物の形の対称の周期（立方体 90°、細長い直方体 180°）
