@@ -81,16 +81,16 @@ scenes:
     groups:
       - name: π0.5
         rows:
-          - {name: 遅延区間のみ, value: 0.8}
-          - {name: 範囲 10, value: -0.9}
-          - {name: LeRobot 既定, value: -1.9}
-          - {name: 重複区間全体（原論文）, value: -5.1, color: red}
+          - {name: 遅延区間のみ（4 ステップ）, value: 0.8}
+          - {name: 範囲 10（10 ステップ・指数減衰）, value: -0.9}
+          - {name: LeRobot 既定（10 ステップ・線形減衰）, value: -1.9}
+          - {name: 重複区間全体（44 ステップ・原論文）, value: -5.1, color: red}
       - name: SmolVLA
         rows:
-          - {name: 遅延区間のみ, value: -0.1}
-          - {name: 範囲 10, value: -1.6}
-          - {name: LeRobot 既定, value: -5.2}
-          - {name: 重複区間全体（原論文）, value: -8.9, color: red}
+          - {name: 遅延区間のみ（4 ステップ）, value: -0.1}
+          - {name: 範囲 10（10 ステップ・指数減衰）, value: -1.6}
+          - {name: LeRobot 既定（10 ステップ・線形減衰）, value: -5.2}
+          - {name: 重複区間全体（44 ステップ・原論文）, value: -8.9, color: red}
     foot: 方策は LIBERO で微調整された公開の重み（追加の学習なし）
     voice:
       - {t: 0.3, text: 公開のベンチマーク、リベロの38の運搬課題で、公開の2つの方策を、設定ごとに2000試行ずつ比べたのだ。}

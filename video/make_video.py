@@ -279,7 +279,7 @@ def drops(sc):
                 y = 300 + r * 150
                 col = {"blue": BLUE, "red": RED}.get(row.get("color"), BAR0)
                 text(d, (x, y), row["name"], 34, INK if col == BAR0 else col, True, maxw=gw)
-                bw = gw - 230
+                bw = gw - 320                                  # 棒の右に数の文字が収まるように
                 by = y + 50
                 d.rectangle((x, by, x + bw, by + 54), fill=TRACK)
                 v = max(0.0, -float(row["value"]))
