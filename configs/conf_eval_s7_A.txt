@@ -1,0 +1,49 @@
+﻿# 別の操作課題で、次元ごとに範囲を分けた設定と LeRobot の既定の設定のフルロールアウトを実行する計画。
+# 実行は scripts\conf\run_conf_eval.ps1 -Machine S7A -Plan configs\conf_eval_s7_A.txt -Workers 3 -Python <python>
+# 記録は outputs\conf\eval\S7（MAIN ではない）。方策、シード 302000〜302019 × 3 色、推論時間の実測分布、s = 8、上限 90 s は
+# MAIN のフルロールアウトと同じ。集計は scripts\conf\s7_analysis.py。
+#
+# 1) 再現の確かめ：MAIN にある設定を、シード 302000〜302001（方策と設定ごとに 6 試行）で実行し、s7_analysis.py が MAIN と比べる。
+full --exp S7 --model confR1000hv2 --level ZEROSb5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1001hv2 --level ZEROSb5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1002hv2 --level ZEROSb5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1003hv2 --level ZEROSb5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1004hv2 --level ZEROSb5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1000hv2 --level E44b5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1001hv2 --level E44b5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1002hv2 --level E44b5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1003hv2 --level E44b5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+full --exp S7 --model confR1004hv2 --level E44b5 --induce none --latency measured --trials natural:302000:2 --time-limit 90
+#
+# 2) H44b5：並進・回転は推論遅延の区間だけ、グリッパは範囲 44
+full --exp S7 --model confR1000hv2 --level H44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1001hv2 --level H44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1002hv2 --level H44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1003hv2 --level H44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1004hv2 --level H44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+#
+# 3) R44b5：並進・回転は範囲 44、グリッパは推論遅延の区間だけ
+full --exp S7 --model confR1000hv2 --level R44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1001hv2 --level R44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1002hv2 --level R44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1003hv2 --level R44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1004hv2 --level R44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+#
+# 4) E10Lb10：LeRobot の既定（範囲 10 ＝ 1.0 s、線形減衰、β=10）
+full --exp S7 --model confR1000hv2 --level E10Lb10 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1001hv2 --level E10Lb10 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1002hv2 --level E10Lb10 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1003hv2 --level E10Lb10 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1004hv2 --level E10Lb10 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+#
+# 5) T44b5・Q44b5（記述だけ）：並進だけ・回転だけ範囲 44（この 2 設定は scripts\conf\conf_eval.py の LEVELS に無い。原稿には使っていない）
+full --exp S7 --model confR1000hv2 --level T44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1001hv2 --level T44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1002hv2 --level T44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1003hv2 --level T44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1004hv2 --level T44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1000hv2 --level Q44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1001hv2 --level Q44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1002hv2 --level Q44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1003hv2 --level Q44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp S7 --model confR1004hv2 --level Q44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90

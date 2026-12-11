@@ -1,0 +1,198 @@
+# 動画の場面の表（make_video.py が読む）。数は説明資料と同じ（results/ の JSON）。図の道はリポジトリの根から。
+# 映像：clips/<名前>.npz（記録の行動を LIBERO で再生して描画、記録と完全に一致したものだけ使う）。
+# 読み上げ：ずんだもん。英字は読み違えないようにカタカナで書く（リベロ、パイゼロてんご）。
+out_name: 動画_PAI応用2最終課題_Fuji1192.mp4
+scenes:
+  - id: title
+    kind: lines
+    dur_s: 8.4
+    y0: 330
+    lines:
+      - {t: 0, text: 動きのつなぎ目をなめらかにしても, size: 76, bold: true, gap: 26}
+      - {t: 0, text: 成功率を落とさない、RTC の設定の選び方, size: 76, bold: true, gap: 70}
+      - {t: 0, text: ガイダンスが、実際に実行される動作を前のチャンクへどれだけ引き戻すか（追従度）で比べて選ぶ, size: 38, color: sub, gap: 90}
+      - {t: 0, text: Physical AI 応用2講座 最終課題　Fuji1192, size: 34, color: sub}
+    voice:
+      - {t: 0.4, text: 動きのつなぎ目をなめらかにしても、成功率を落とさない、アールティーシーの設定の選び方なのだ。}
+
+  - id: open
+    kind: compare
+    headline: 同じ初期状態で、ガイダンスの設定だけを変えた（π0.5・LIBERO）
+    clips: [pi05_libero_object_t9_k3_naive_agent640, pi05_libero_object_t9_k3_E44b5_agent640]
+    labels: [ガイダンスなし, 重複区間全体（RTC の原論文の設定）]
+    segments:
+      - {t0: 0.0, t1: 6.0, speed: 1.0}
+      - {t0: 6.0, t1: 14.0, speed: 2.0}
+    hold_s: 2.5
+    dur_s: 12.5
+    events:
+      - - {t0: 2.6, t1: 3.2, text: ジュースを掴んだ, kind: ok}
+        - {t0: 3.2, t1: 5.7, text: かごへ運ぶ, kind: ok}
+        - {t0: 5.7, t1: 99, text: かごに入った, kind: ok}
+      - - {t0: 2.4, t1: 3.0, text: 掴み損ねた, kind: ng}
+        - {t0: 3.0, t1: 6.0, text: ジュースを置いたまま持ち上げた, kind: ng}
+        - {t0: 6.0, t1: 13.99, text: 掴めないまま時間が過ぎる, kind: ng}
+        - {t0: 13.99, t1: 99, text: 時間切れ, kind: ng}
+    foot: 映像は、記録した行動を LIBERO で再生して描画したもの（記録と同じ経過）
+    voice:
+      - {t: 0.2, text: 設定だけを変えて比べるのだ。}
+      - {t: 2.7, text: 右は、掴み損ねたのに、そのまま持ち上げてしまったのだ。}
+      - {t: 7.5, text: 原論文の設定のままだと、こういう失敗が増えるのだ。}
+
+  - id: chunk
+    kind: image
+    headline: VLA は行動をまとめて出し、切り替わる所で指令が跳ねる
+    path: figures/fig_rule_concept.png
+    crop: [0.0, 0.0, 0.445, 1.0]
+    side_w: 640
+    dur_s: 14.0
+    lines:
+      - {t: 0.3, text: "行動チャンク：\n50 ステップ分の行動を\nまとめて出す", size: 40}
+      - {t: 6.0, text: "切り替わる所で\n指令が跳ねる", size: 40, color: red}
+      - {t: 9.0, text: "RTC：新しいチャンクを\n前のチャンクへ引き寄せる\n（ガイダンス）", size: 40, color: blue}
+    voice:
+      - {t: 0.3, text: VLAは、50ステップ分の行動を、チャンクとしてまとめて出すのだ。}
+      - {t: 6.0, text: 切り替わる所で指令が跳ねるので、アールティーシーは、新しいチャンクを、前のチャンクに引き寄せるのだ。}
+
+  - id: weights
+    kind: image
+    headline: どのステップまで、どれだけ強く引き寄せるかが設定
+    path: figures/fig_timeline.png
+    below_h: 200
+    dur_s: 6.0
+    lines:
+      - {t: 0.3, text: "ガイダンス範囲・重みの形（指数減衰／線形減衰）・係数の上限 β・掛ける次元 → 8 つの設定を比べた", size: 38}
+    voice:
+      - {t: 0.3, text: どのステップまで、どれだけ強く引き寄せるかが、設定なのだ。}
+
+  - id: drops
+    kind: drops
+    headline: LIBERO の 38 の運搬課題で、各設定 2,000 試行を比べた
+    sub: ガイダンスなしとの成功率の差（同じ初期状態・同じ初期雑音の試行どうしで比べる）
+    vmax: 10
+    grow_t0: 0.6
+    dur_s: 15.8
+    groups:
+      - name: π0.5
+        rows:
+          - {name: 遅延区間のみ, value: 0.8}
+          - {name: 範囲 10, value: -0.9}
+          - {name: LeRobot 既定, value: -1.9}
+          - {name: 重複区間全体（原論文）, value: -5.1, color: red}
+      - name: SmolVLA
+        rows:
+          - {name: 遅延区間のみ, value: -0.1}
+          - {name: 範囲 10, value: -1.6}
+          - {name: LeRobot 既定, value: -5.2}
+          - {name: 重複区間全体（原論文）, value: -8.9, color: red}
+    foot: 方策は LIBERO で微調整された公開の重み（追加の学習なし）
+    voice:
+      - {t: 0.3, text: 公開のベンチマーク、リベロの38の運搬課題で、公開の2つの方策を、設定ごとに2000試行ずつ比べたのだ。}
+      - {t: 10.1, text: 原論文の設定では、成功率が、5から9ポイント下がったのだ。}
+
+  - id: kappa
+    kind: image
+    headline: 追従度：ガイダンスが、実行される動作を前のチャンクへどれだけ動かしたか
+    path: figures/fig_kappa.png
+    below_h: 140
+    dur_s: 10.8
+    lines:
+      - {t: 0.3, text: "同じ観測・同じ初期雑音から、ガイダンスあり（g）となし（u）のチャンクを作り、実行区間（第 4〜9 ステップ）で測る", size: 36}
+    voice:
+      - {t: 0.3, text: そこで、ガイダンスが、実際に実行される動作を、前のチャンクへどれだけ引き戻すかを測ったのだ。}
+      - {t: 8.0, text: これを、追従度と呼ぶのだ。}
+
+  - id: core
+    kind: image
+    headline: 追従度は、成功率の下がり方の順番をよくとらえた
+    path: figures/fig_core.png
+    side_w: 420
+    dur_s: 17.0
+    lines:
+      - {t: 0.3, text: "左：ガイダンス範囲\n同じ 44 ステップ\n（3・5・6）でも\n成功率は大きく違う", size: 32}
+      - {t: 5.2, text: "中・右：追従度\n大きいほど\n成功率が下がる", size: 32}
+      - {t: 11.4, text: "評価用の 2 設定\n（白抜きの 7・8）でも\n関係が成り立った", size: 32}
+    voice:
+      - {t: 0.3, text: 引き寄せる範囲が同じでも、成功率は大きく違ったのだ。}
+      - {t: 5.2, text: 追従度で並べると、成功率の下がり方の順番を、よくとらえられたのだ。}
+      - {t: 11.4, text: 選定に使っていない2つの設定でも、この関係は成り立ったのだ。}
+
+  - id: select
+    kind: image
+    headline: つなぎ目の基準を満たす設定の中で、追従度が最も小さいものを選ぶ
+    path: figures/fig_rule_concept.png
+    crop: [0.445, 0.0, 1.0, 1.0]
+    side_w: 560
+    dur_s: 15.8
+    lines:
+      - {t: 0.3, text: "① 境界の比 1.10 以下の\n設定を残す", size: 36}
+      - {t: 2.8, text: "② その中で追従度が\n最も小さい設定を選ぶ", size: 36}
+      - {t: 6.5, text: "→ 2 つの方策とも\n範囲 10 ステップ", size: 44, color: blue}
+      - {t: 10.6, text: "試した中で成功率が最も高い設定\n（π0.5 −0.9、SmolVLA −1.6 ポイント）", size: 28}
+    voice:
+      - {t: 0.3, text: つなぎ目の跳ねが小さい設定の中から、追従度が最も小さい設定を選ぶと、}
+      - {t: 6.5, text: 2つの方策とも、範囲10ステップが選ばれたのだ。}
+      - {t: 10.6, text: これは、試した中で成功率が最も高い設定だったのだ。}
+
+  - id: demo2
+    kind: compare
+    headline: 選んだ設定（範囲 10）で、同じ初期状態を動かす（π0.5・LIBERO）
+    clips: [pi05_libero_object_t2_k32_E44b5_agent640, pi05_libero_object_t2_k32_E10b5_agent640]
+    labels: [重複区間全体（RTC の原論文の設定）, 範囲 10（選んだ設定）]
+    label_colors: [ink, blue]
+    segments:
+      - {t0: 0.0, t1: 5.6, speed: 1.0}
+      - {t0: 5.6, t1: 14.0, speed: 2.0}
+    hold_s: 1.0
+    dur_s: 10.8
+    events:
+      - - {t0: 2.4, t1: 3.0, text: 掴み損ねた, kind: ng}
+        - {t0: 3.0, t1: 6.0, text: 瓶を置いたまま持ち上げた, kind: ng}
+        - {t0: 6.0, t1: 13.99, text: 掴めないまま時間が過ぎる, kind: ng}
+        - {t0: 13.99, t1: 99, text: 時間切れ, kind: ng}
+      - - {t0: 2.8, t1: 3.4, text: 瓶を掴んだ, kind: ok}
+        - {t0: 3.4, t1: 5.6, text: かごへ運ぶ, kind: ok}
+        - {t0: 5.6, t1: 99, text: かごに入った, kind: ok}
+    foot: 映像は、記録した行動を LIBERO で再生して描画したもの（記録と同じ経過）
+    voice:
+      - {t: 0.3, text: 範囲10ステップなら、同じ初期状態でも、瓶を掴んで、かごに入れられたのだ。}
+
+  - id: logs
+    kind: lines
+    headline: 候補ごとにロボットを動かさずに選べる
+    dur_s: 9.0
+    y0: 200
+    lines:
+      - {t: 0.3, text: ガイダンスなしの試行の記録（114 試行）に対して、方策の推論をやり直すだけで計算できる, size: 40, bold: true}
+      - {t: 2.8, text: 15 の候補を、GPU 1 枚で候補 1 つあたり数分, size: 40, bold: true, gap: 70}
+      - {t: 5.0, text: 記録から選んだ設定も、その後のフルロールアウトで基準を満たし、成功率は範囲 10 と同程度, size: 34, color: sub}
+      - {t: 5.0, text: ただし、記録の数が少ないと、選ばれる設定が範囲 8〜12 の間で入れ替わる, size: 34, color: sub}
+    voice:
+      - {t: 0.3, text: 追従度は、ガイダンスなしの試行の記録から計算できるので、候補ごとにロボットを動かさなくてよいのだ。}
+
+  - id: real
+    kind: lines
+    headline: 実機の Franka Panda で、記録した指令を再生した
+    dur_s: 9.0
+    y0: 200
+    lines:
+      - {t: 0.3, text: 応用1 の立方体の箱入れの指令を、開ループで再生（30 本、方策は動かさない）, size: 38, bold: true}
+      - {t: 3.0, text: 範囲 10 は遅延区間のみより、つなぎ目の後の手先の加速度が 0.019 m/s² 低い（約 5%）, size: 38, bold: true, color: blue}
+      - {t: 5.5, text: シミュレーションでの差（0.026 m/s²）に近い, size: 34, color: sub}
+    voice:
+      - {t: 0.3, text: 実機のパンダで指令を再生すると、範囲10では、つなぎ目の後の手先の加速度が、少し下がったのだ。}
+
+  - id: limits
+    kind: lines
+    headline: 今回の範囲と今後の課題
+    dur_s: 10.0
+    y0: 200
+    lines:
+      - {t: 0, text: 成功率の評価はシミュレーション（LIBERO、方策ごとに 1 シード）, size: 38}
+      - {t: 0, text: 実機は、記録した指令の再生だけ（方策を実機で動かした評価はしていない）, size: 38}
+      - {t: 0, text: 結果は、推論遅延 4 ステップ・LeRobot 0.6.1 の実装・2 つの方策に限られる, size: 38, gap: 60}
+      - {t: 0, text: 今後：実機で方策を動かして追従度を測る、追従度を状態に応じて変える, size: 40, bold: true, gap: 100}
+      - {t: 0, text: 詳しくは説明資料に　／　音声：VOICEVOX:ずんだもん, size: 30, color: sub}
+      - {t: 0, text: Physical AI 応用2講座 最終課題　Fuji1192, size: 30, color: sub}
+    voice:
+      - {t: 0.3, text: 成功率の評価はシミュレーションなので、実機で方策を動かして確かめるのが、次の課題なのだ。}

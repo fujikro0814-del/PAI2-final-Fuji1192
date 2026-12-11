@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+outputs/
+video/clips/
+video/_voice/
+video/_stills/
+video/_build.mp4
+video/_texts.json
+video/*.mp4

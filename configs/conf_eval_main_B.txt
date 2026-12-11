@@ -1,0 +1,34 @@
+﻿# 別の操作課題の評価の計画（計算機 B）。scripts\conf\run_conf_eval.ps1 -Plan で渡し、1 行ずつ conf_eval.py に渡す。
+# シードと分岐の組は conf_eval_main_A.txt と同じ。この計算機の方策：R1001・R1004・N1000・N1001・N1004（hv2）。
+branch --exp MAIN --model confR1001hv2 --levels naive,E44b5,E10b5,E20b5,E44b1,ZEROSb5,E10Lb10,naiveK5,E44b5arm,E44b5grip,E44b5m,E44b5vjpm --bd-levels E44b5,naiveK5 --b2-levels E44b5 --induce NAT --trials natural:300000:100 --time-limit 90
+branch --exp MAIN --model confR1004hv2 --levels naive,E44b5,E10b5,E20b5,E44b1,ZEROSb5,E10Lb10,naiveK5,E44b5arm,E44b5grip,E44b5m,E44b5vjpm --bd-levels E44b5,naiveK5 --b2-levels E44b5 --induce NAT --trials natural:300000:100 --time-limit 90
+branch --exp MAIN --model confN1000hv2 --levels naive,E44b5,E10b5,E20b5,E44b1,E44b5m,E44b5vjpm --bd-levels E44b5 --induce NAT --trials natural:300000:100 --time-limit 90
+branch --exp MAIN --model confN1001hv2 --levels naive,E44b5,E10b5,E20b5,E44b1,E44b5m,E44b5vjpm --bd-levels E44b5 --induce NAT --trials natural:300000:100 --time-limit 90
+branch --exp MAIN --model confN1004hv2 --levels naive,E44b5,E10b5,E20b5,E44b1,E44b5m,E44b5vjpm --bd-levels E44b5 --induce NAT --trials natural:300000:100 --time-limit 90
+branch --exp MAIN --model confR1001hv2 --levels naive,E44b5 --induce P1 --trials induced:301000:60 --time-limit 90
+branch --exp MAIN --model confR1004hv2 --levels naive,E44b5 --induce P1 --trials induced:301000:60 --time-limit 90
+branch --exp MAIN --model confN1000hv2 --levels naive,E44b5 --induce P1 --trials induced:301000:60 --time-limit 90
+branch --exp MAIN --model confN1001hv2 --levels naive,E44b5 --induce P1 --trials induced:301000:60 --time-limit 90
+branch --exp MAIN --model confN1004hv2 --levels naive,E44b5 --induce P1 --trials induced:301000:60 --time-limit 90
+full --exp MAIN --model confR1001hv2 --level E44b5 --induce none --trials natural:300000:33 --time-limit 90
+full --exp MAIN --model confR1004hv2 --level E44b5 --induce none --trials natural:300000:33 --time-limit 90
+full --exp MAIN --model confN1000hv2 --level E44b5 --induce none --trials natural:300000:33 --time-limit 90
+full --exp MAIN --model confN1001hv2 --level E44b5 --induce none --trials natural:300000:33 --time-limit 90
+full --exp MAIN --model confN1004hv2 --level E44b5 --induce none --trials natural:300000:33 --time-limit 90
+full --exp MAIN --model confR1001hv2 --level naive --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1001hv2 --level ZEROSb5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1001hv2 --level E10b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1001hv2 --level E20b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1001hv2 --level E44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1001hv2 --level E44b5 --jacobian vjp --mask-padding --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1004hv2 --level naive --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1004hv2 --level ZEROSb5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1004hv2 --level E10b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1004hv2 --level E20b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1004hv2 --level E44b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp MAIN --model confR1004hv2 --level E44b5 --jacobian vjp --mask-padding --induce none --latency measured --trials natural:302000:20 --time-limit 90
+# 把持失敗の誘発（P1）のずらし幅を 1.5 cm と 3 cm にした分岐ロールアウト（R、E44b5。置き場所は <設定>_P1off15mm・_P1off30mm）
+branch --exp MAIN --model confR1001hv2 --levels naive,E44b5 --induce P1 --p1-offset 0.015 --trials induced:301000:60 --time-limit 90
+branch --exp MAIN --model confR1001hv2 --levels naive,E44b5 --induce P1 --p1-offset 0.030 --trials induced:301000:60 --time-limit 90
+branch --exp MAIN --model confR1004hv2 --levels naive,E44b5 --induce P1 --p1-offset 0.015 --trials induced:301000:60 --time-limit 90
+branch --exp MAIN --model confR1004hv2 --levels naive,E44b5 --induce P1 --p1-offset 0.030 --trials induced:301000:60 --time-limit 90
