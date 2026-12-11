@@ -334,7 +334,7 @@ def cmd_build(a) -> None:
     box = av.open(str(tmp), mode="w")
     st = box.add_stream("libx264", rate=FPS)
     st.width, st.height, st.pix_fmt = W, H, "yuv420p"
-    st.options = {"crf": "20", "preset": "medium", "threads": "4"}
+    st.options = {"crf": "22", "preset": "medium", "threads": "4"}   # 画質は前回（応用1）の動画と同じ
     au = box.add_stream("aac", rate=SR)
     au.layout = "mono"
     FS = 1024
