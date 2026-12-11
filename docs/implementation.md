@@ -43,4 +43,4 @@
 ## 5. 図と動画
 
 - `figures/make_fig_core.py`（図 1）、`make_fig_frames.py`（図 2）、`make_fig_timeline.py`（図 3）、`make_fig_kappa.py`（図 4）、`make_fig_rule_concept.py`（図 5）。図 1・5 は `results/` の JSON だけを読む。
-- 動画：`video/replay_render.py` がフルロールアウトの記録の行動を LIBERO で 1 ステップずつ再生して描画し（方策は動かさない。手先の位置が記録と完全に一致したものだけ使う）、`video/make_video.py` が `video/video_spec.yaml` の場面の表どおりに組み立てる（読み上げは VOICEVOX）。`video/make_gif.py` は README の GIF を作る。
+- 動画：`video/replay_render.py` がフルロールアウトの記録の行動を LIBERO で 1 ステップずつ再生して描画し（方策は動かさない。手先の位置が記録と完全に一致したものだけ使う）、`video/make_video.py` が `video/video_spec.yaml` の場面の表どおりに組み立てる（読み上げは VOICEVOX。「原論文」「追従度」など読み違える語は、`make_video.py` の `USER_WORDS` を合成の前に VOICEVOX の利用者辞書に登録して読ませ、読みは `video/check_kana.py` で確かめる）。`video/make_gif.py` は README の GIF を作る。

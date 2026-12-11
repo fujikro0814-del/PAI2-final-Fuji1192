@@ -38,7 +38,10 @@ FONT_R = r"C:\Windows\Fonts\BIZ-UDGothicR.ttc"
 FONT_B = r"C:\Windows\Fonts\BIZ-UDGothicB.ttc"
 MAX_SPEED = 2.0                                      # 課題の決まり：倍速は 2 倍まで
 VOICE_URL = "http://127.0.0.1:50021"
-SPEAKER, SPEED, SR = 3, 1.1, 24000                   # ずんだもん ノーマル、少し速め（前回と同じ）
+SPEAKER, SPEED, SR = 3, 1.1, 24000                   # ずんだもん ノーマル、少し速め
+# 読み違える語の読みとアクセント（VOICEVOX の利用者辞書に、合成の前に登録する）。(表記, 読み, アクセントの位置)
+USER_WORDS = [("原論文", "ゲンロンブン", 3), ("追従度", "ツイジュウド", 3)]
+_DICT_READY = False
 TEXTS = []                                           # 画面に出した文字と読み上げ（check で語を調べる）
 _FONTS = {}
 
@@ -83,11 +86,30 @@ def n_frames(sc) -> int:
 
 
 # ------------------------------------------------------------------ 読み上げ
+def ensure_user_dict() -> None:
+    """USER_WORDS を VOICEVOX の利用者辞書に登録する（同じ表記があれば、読みとアクセントをそろえる）。"""
+    global _DICT_READY
+    if _DICT_READY:
+        return
+    have = {v["surface"]: (k, v) for k, v in json.load(urllib.request.urlopen(f"{VOICE_URL}/user_dict")).items()}
+    for surface, pron, acc in USER_WORDS:
+        q = urllib.parse.urlencode({"surface": surface, "pronunciation": pron, "accent_type": acc,
+                                    "word_type": "COMMON_NOUN", "priority": 8})
+        if surface not in have:
+            urllib.request.urlopen(urllib.request.Request(f"{VOICE_URL}/user_dict_word?{q}", method="POST"))
+        else:
+            uid, v = have[surface]
+            if v["pronunciation"] != pron or int(v["accent_type"]) != acc:
+                urllib.request.urlopen(urllib.request.Request(f"{VOICE_URL}/user_dict_word/{uid}?{q}", method="PUT"))
+    _DICT_READY = True
+
+
 def tts(s: str):
-    """文 1 つを読み上げた音（float32、SR Hz）。同じ文・声・速さなら取っておいたものを使う。"""
+    """文 1 つを読み上げた音（float32、SR Hz）。同じ文・声・速さ・辞書なら取っておいたものを使う。"""
     VOICE_DIR.mkdir(parents=True, exist_ok=True)
-    p = VOICE_DIR / (hashlib.sha1(f"{SPEAKER}|{SPEED}|{s}".encode("utf-8")).hexdigest()[:16] + ".wav")
+    p = VOICE_DIR / (hashlib.sha1(f"{SPEAKER}|{SPEED}|{USER_WORDS}|{s}".encode("utf-8")).hexdigest()[:16] + ".wav")
     if not p.is_file():
+        ensure_user_dict()
         q = urllib.parse.urlencode({"text": s, "speaker": SPEAKER})
         aq = json.load(urllib.request.urlopen(urllib.request.Request(f"{VOICE_URL}/audio_query?{q}", method="POST")))
         aq["speedScale"], aq["outputSamplingRate"], aq["outputStereo"] = SPEED, SR, False
