@@ -250,11 +250,11 @@ def image(sc):
             y = 190 if side else py + pic.height + 30
             for ln in sc.get("lines", []):
                 if t >= float(ln.get("t", 0)):
-                    col = {"blue": BLUE, "red": RED}.get(ln.get("color"), INK)
+                    col = {"blue": BLUE, "red": RED, "sub": SUB}.get(ln.get("color"), INK)
                     for k, s in enumerate(str(ln["text"]).split("\n")):
                         text(d, (x, y + k * (ln.get("size", 40) + 14)), s, ln.get("size", 40), col, ln.get("bold", True),
                              maxw=side or W - 2 * M)
-                    y += (ln.get("size", 40) + 14) * (str(ln["text"]).count("\n") + 1) + 26
+                    y += (ln.get("size", 40) + 14) * (str(ln["text"]).count("\n") + 1) + int(ln.get("gap", 26))
         foot(d, sc.get("foot"))
         return im
     return n_frames(sc), f
