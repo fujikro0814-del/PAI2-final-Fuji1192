@@ -60,6 +60,8 @@ LEVELS = {                                                    # ガイダンス�
     "H44b5": {"horizon": 44, "schedule": "EXP", "beta": 5.0, "comp": {"arm": "ZEROS"}},       # グリッパのみ重複区間全体（範囲 44・指数減衰・β=5。並進・回転は推論遅延の区間だけ）
     "R44b5": {"horizon": 44, "schedule": "EXP", "beta": 5.0, "comp": {"gripper": "ZEROS"}},   # 並進・回転のみ重複区間全体（範囲 44・指数減衰・β=5。グリッパは推論遅延の区間だけ）
     "E44b5c": {"horizon": 44, "schedule": "EXP", "beta": 5.0, "comp": {"arm": "EXP", "gripper": "EXP"}},  # 確かめ用：成分ごとの指定を通した E44b5（範囲 44・指数減衰・β=5。E44b5 と同じ出力になるはず）
+    # 記録からの選定の確認に足した設定：最初のステップによる選定法が 15 候補から選んだ範囲 6（configs/conf_eval_sel_A.txt。ほかの設定は変えていない）
+    "E06b5": {"horizon": 6, "schedule": "EXP", "beta": 5.0},         # 範囲 6（0.6 s）・指数減衰・β=5
 }
 SUBMISSION = pathlib.Path(r"C:\PAI\recovery_vla\outputs\real\regen\train")       # 前回の課題の重み Rreal・Nreal の置き場所（読むだけ）
 SUBMISSION_RUNS = {"Rreal": "train_Rreals1000_20261014-082146_20261014-082146",

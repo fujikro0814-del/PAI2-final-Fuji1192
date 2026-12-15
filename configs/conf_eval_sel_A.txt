@@ -1,0 +1,23 @@
+﻿# 別の操作課題で、記録からの選定の評価のために足したフルロールアウトの計画（記録は outputs\conf\eval\SEL。MAIN・S7 ではない）。
+# 実行は scripts\conf\run_conf_eval.ps1 -Machine SELA -Plan configs\conf_eval_sel_A.txt -Workers 2 [-Python <python>]
+# 方策、シード 302000〜302019 × 3 色（各設定 300 試行）、推論時間の実測分布、s = 8、上限 90 s は MAIN・S7 のフルロールアウトと同じ。
+# -Workers 2 で、各行を --shard 0/2 と 1/2 の 2 つに分けて実行する（記録したときと同じ分け方）。
+# 記録したときは、作業用の待ち行列で（方策, 分担）ごとの仕事を 3 本ずつ、起動を 90 s ずらして実行した（同時に 6 本を起動すると
+# 方策の読み込みが重なってメモリが足りなかった）。1) は記録の再生（scripts\conf\run_own_sample.ps1 と同じコマンド）と同じ待ち行列で
+# 実行した。その前の予備の実行（confR1000hv2 の E44b1 を --trials natural:302000:1 で 3 試行、分担なし）の記録もそのまま使った
+# （conf_eval.py は記録の揃った試行を飛ばす）。集計は scripts\conf\sel_eval_own.py（1）と e06_check_own.py（2）。
+#
+# 1) E44b1：重複区間全体・β=1（共通の 8 設定のうち、この課題でフルロールアウトがなかった設定）
+full --exp SEL --model confR1000hv2 --level E44b1 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1001hv2 --level E44b1 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1002hv2 --level E44b1 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1003hv2 --level E44b1 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1004hv2 --level E44b1 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+#
+# 2) E06b5：範囲 6・指数減衰・β=5。最初のステップによる選定法が 15 候補から選んだ設定の確認として、8 設定の評価（sel_eval_own.py）の
+#    後に足した（このために conf_eval.py の LEVELS に E06b5 を足した）。記録したときは 1) と別の待ち行列で、同じく 3 本ずつ実行した。
+full --exp SEL --model confR1000hv2 --level E06b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1001hv2 --level E06b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1002hv2 --level E06b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1003hv2 --level E06b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1004hv2 --level E06b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
