@@ -1,8 +1,10 @@
 """記録からの選定の評価（sel_eval.py・sel_eval_own.py・e06_check_own.py）が使う、対応のある 2 つの設定の比べの統計と追従度の式。
+研究の原稿の第 5 版の再計算（scripts/conf/revise/ の rv1_unreported・rv3_cube_cluster・rv4_rules・rv5_text_values・rv6_common）も、
+TA の名前で読み込んで exact_two_sided・newcombe_pair・holm を使う。
 
 結果の JSON（results/libero の sel_eval.json・sel_eval_own.json・sel_eval_own_e06.json）を作ったときに使った関数（研究のコードの
-thesis_analysis.py の同名の関数。そのファイルはこのリポジトリに含めていない）を、計算を変えずに写した。
-main_analysis.py の mcnemar・newcombe_paired・holm と同じ量を求めるが、計算の細部（正規分布の 97.5 % 点の桁数、p 値の計算の仕方、
+同名の関数）を、計算を変えずに写した。
+main_analysis.py の mcnemar・newcombe_paired・holm と同じ値を求めるが、計算の細部（正規分布の 97.5 % 点の桁数、p 値の計算の仕方、
 返り値の形）が違うので、この解析では JSON と同じ値になるようにこちらを使う。
   exact_two_sided(b, c)：McNemar の正確検定（両側）の p 値。b・c は片方の設定だけが成功した組の数
   wilson95(k, n)：比率 k / n の Wilson の 95 % 区間

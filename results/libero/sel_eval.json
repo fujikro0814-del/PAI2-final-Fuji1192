@@ -1,7 +1,7 @@
 {
  "script": "rtc_exp/scripts/conf/sel_eval.py",
  "plan": "docs/計画_選定の評価_20261214.md",
- "note": "公開版：予備の模擬課題（cases.t1）の結果は除いた。その記録と集計のコードはこのリポジトリに含めていない。LIBERO の 2 つの場合（cases の libero_pi05・libero_sv）は sel_eval.py の出力のまま。",
+ "note": "LIBERO の 2 つの場合（cases の libero_pi05・libero_sv）は sel_eval.py の出力のまま。",
  "seed": 20261214,
  "n_draw": 2000,
  "cut": 1.1,

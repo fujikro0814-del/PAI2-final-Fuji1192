@@ -21,3 +21,12 @@ full --exp SEL --model confR1001hv2 --level E06b5 --induce none --latency measur
 full --exp SEL --model confR1002hv2 --level E06b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
 full --exp SEL --model confR1003hv2 --level E06b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
 full --exp SEL --model confR1004hv2 --level E06b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+#
+# 3) E08b5：範囲 8・指数減衰・β=5。設定の値の規則（最初に実行するステップの強さ S_first が閾値 t* 以上の候補の中で、実行区間の
+#    強さ S_exec が最小）が 15 候補から選んだ設定の確認として、規則と閾値を決めた後に足した（このために conf_eval.py の LEVELS に
+#    E08b5 を足した）。記録したときは別の待ち行列で、--shard 0/2・1/2 の仕事を 2 本ずつ実行した。集計は scripts\conf\revise\rv6_e08.py。
+full --exp SEL --model confR1000hv2 --level E08b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1001hv2 --level E08b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1002hv2 --level E08b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1003hv2 --level E08b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90
+full --exp SEL --model confR1004hv2 --level E08b5 --induce none --latency measured --trials natural:302000:20 --time-limit 90

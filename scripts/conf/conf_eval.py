@@ -62,6 +62,9 @@ LEVELS = {                                                    # ガイダンス�
     "E44b5c": {"horizon": 44, "schedule": "EXP", "beta": 5.0, "comp": {"arm": "EXP", "gripper": "EXP"}},  # 確かめ用：成分ごとの指定を通した E44b5（範囲 44・指数減衰・β=5。E44b5 と同じ出力になるはず）
     # 記録からの選定の確認に足した設定：最初のステップによる選定法が 15 候補から選んだ範囲 6（configs/conf_eval_sel_A.txt。ほかの設定は変えていない）
     "E06b5": {"horizon": 6, "schedule": "EXP", "beta": 5.0},         # 範囲 6（0.6 s）・指数減衰・β=5
+    # 2026-12-16 に足した設定：設定の値の規則（S_first ≥ t* の中で S_exec が最小）が 15 候補から選んだ範囲 8。
+    # 規則と閾値を決めた後に、E06b5 と同じ扱い（SEL の 300 試行）で実行した（configs/conf_eval_sel_A.txt の 3)。ほかの設定は変えていない）
+    "E08b5": {"horizon": 8, "schedule": "EXP", "beta": 5.0},         # 範囲 8（0.8 s）・指数減衰・β=5
 }
 SUBMISSION = pathlib.Path(r"C:\PAI\recovery_vla\outputs\real\regen\train")       # 前回の課題の重み Rreal・Nreal の置き場所（読むだけ）
 SUBMISSION_RUNS = {"Rreal": "train_Rreals1000_20261014-082146_20261014-082146",
@@ -135,7 +138,7 @@ def cond_name(level: str, jacobian: str, mask_padding: bool, latency: str) -> st
 
 def latency_mode(jacobian: str, mask_padding: bool) -> str:
     """configs/latency_conf_v1.json の方式の名前（実測遅延の条件で RTC の推論の遅れを引く分布）。"""
-    # マスクは要素ごとに 0 を掛けるだけで計算量はほぼ同じなので、マスクありでもマスクなしの分布を使う
+    # マスクは要素ごとに 0 を掛けるだけで計算の手間はほぼ同じなので、マスクありでもマスクなしの分布を使う
     return "rtc_vjp" if jacobian == "vjp" else "rtc_I"
 
 

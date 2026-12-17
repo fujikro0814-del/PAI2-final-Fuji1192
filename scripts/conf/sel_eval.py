@@ -1,12 +1,12 @@
-"""記録からの選定の正しさを、共通の 8 設定で評価する（LIBERO の π0.5・SmolVLA と T1）。新しい試行はせず、既存の記録だけを読む。
+"""記録からの選定の正しさを、共通の 8 設定で評価する（LIBERO の π0.5・SmolVLA）。新しい試行はせず、既存の記録だけを読む。
 
 正解はフルロールアウトから決める：Δ（ガイダンスなしとの対の成功率の差、ポイント）、フルロールアウトの境界の比、
 F（境界の比が 1.10 以下の設定＝基準を満たす設定）、c*（F の中で Δ が最大の設定）。
 選び方（M1〜M7・O1〜O4。select_all を参照）ごとに、全記録での選択と、記録の再抽出（2,000 回）での選択の分布を求め、
 正しい選定（F に入り、Δ が c* から 1 ポイント以内）の割合などの物差し（metrics）で比べる。
 読む順（依存の順）
-  1. 正解（フルロールアウト）                                   truth_libero()・truth_t1()
-  2. 記録の推論ごとの量（κ と境界の変化）を試行ごとの表にする    rec_table_libero()・rec_table_t1()
+  1. 正解（フルロールアウト）                                   truth_libero()
+  2. 記録の推論ごとの値（κ と境界の変化）を試行ごとの表にする    rec_table_libero()
        → m1_cost_reliability.aggregate で設定ごとの値にまとめる
   3. 選び方 M1〜M7・O1〜O4                                       select_all()
   4. 全記録と記録の再抽出での選定と物差し                        eval_block()
@@ -14,10 +14,8 @@ F（境界の比が 1.10 以下の設定＝基準を満たす設定）、c*（F 
   6. 閉ループで境界を確かめる場合の試算（事後）                  closed_loop_block()
   7. 境目の感度                                                   threshold_block()
 LIBERO の記録は s12_analysis.py（フルロールアウト）と m1_analysis.py（ガイダンスなしの記録の再生 m1_open_*）と同じもの。
-T1 は予備の模擬課題（SmolVLA、s = 10）で、その記録（outputs/thesis_rtc）と集計のコード（thesis_analysis.py）は
-このリポジトリに含めていない。別の操作課題（立方体の課題）は、sel_eval_own.py がこのファイルの関数を使って同じ評価をする。
-出力：outputs/libero/sel_eval.json（cases の libero_pi05・libero_sv・t1）。公開版の results/libero/sel_eval.json からは、
-予備の模擬課題の cases.t1 を除いた（その記録と集計のコードを含めていないため）。
+別の操作課題（立方体の課題）は、sel_eval_own.py がこのファイルの関数を使って同じ評価をする。
+出力：outputs/libero/sel_eval.json（cases の libero_pi05・libero_sv）。
 
   python scripts\\conf\\sel_eval.py --selftest
   python scripts\\conf\\sel_eval.py --check     既存の集計との一致を確かめるだけ（物差しは計算しない）
@@ -38,12 +36,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]                       # リポジトリの根
 LIB = ROOT / "outputs" / "libero"
-T1_DIR = ROOT / "outputs" / "thesis_rtc"     # T1 の記録と t1_analysis.json（含めていない）
 OUT = LIB / "sel_eval.json"
 CACHE = LIB / "sel_eval_cache"               # LIBERO の試行ごとの境界の変化の控え
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "libero"))
-sys.path.insert(0, str(ROOT / "thesis"))     # T1 の集計のコード thesis_analysis.py の置き場所（含めていない）
 
 SEED = 20261214                              # 記録の再抽出などの乱数の種
 N_DRAW = 2000                                # 再抽出の回数
@@ -54,29 +50,25 @@ N_CLOSED = (20, 50, 100, 200, 400)                             # 閉ループで
 
 # 共通の 8 設定の呼び名（delay＝遅延区間のみ、E10・E20＝範囲 10・20、default＝LeRobot 既定、beta1＝重複区間全体・β=1、
 # full＝重複区間全体、grip＝グリッパのみ重複区間全体、arm＝並進・回転のみ重複区間全体）と、場合ごとの設定の記号。
-# T1 は重複区間の長さが 40 ステップなので、44 を 40 に読み替える。
 COMMON = ("delay", "E10", "E20", "default", "beta1", "full", "grip", "arm")
 NAMES = {
     "libero": {"delay": "ZEROSb5", "E10": "E10b5", "E20": "E20b5", "default": "E10Lb10", "beta1": "E44b1",
                "full": "E44b5", "grip": "H44b5", "arm": "R44b5"},
-    "t1": {"delay": "ZEROSb5", "E10": "E10b5", "E20": "E20b5", "default": "E10Lb10", "beta1": "E40b1",
-           "full": "E40b5", "grip": "H40b5", "arm": "R40b5"},
 }
 # 設定値（並進・回転の範囲, グリッパの範囲, 重みの形, β）。範囲 "d" は推論遅延の区間だけ（重み 1、その先は 0）。
 CFG = {
     "ZEROSb5": ("d", "d", "zeros", 5), "E10b5": (10, 10, "exp", 5), "E20b5": (20, 20, "exp", 5), "E10Lb10": (10, 10, "lin", 10),
     "E44b1": (44, 44, "exp", 1), "E44b5": (44, 44, "exp", 5), "H44b5": ("d", 44, "exp", 5), "R44b5": (44, "d", "exp", 5),
-    "E40b1": (40, 40, "exp", 1), "E40b5": (40, 40, "exp", 5), "H40b5": ("d", 40, "exp", 5), "R40b5": (40, "d", "exp", 5),
 }
-# 実行の条件：LIBERO は d = 4・s = 6。T1 は s = 10 で、d は推論の時間の分布から決まる（2 ステップ 4.7 %・3 ステップ 95.3 %）
-COND = {"libero": {"s": 6, "d": {4: 1.0}}, "t1": {"s": 10, "d": {2: 0.047, 3: 0.953}}}
+# 実行の条件：LIBERO は d = 4・s = 6（立方体の課題の条件は sel_eval_own.py が場合 "own" として足す）
+COND = {"libero": {"s": 6, "d": {4: 1.0}}}
 T_CHUNK = 50                                 # チャンクの長さ
 EULER = 10                                   # チャンクの生成のステップ数
 STRENGTH_LIBERO_DRAFT = {"ZEROSb5": 0.0, "E44b1": 0.799915, "E10b5": 0.923787, "H44b5": 0.404039, "E10Lb10": 2.428968,
                          "E44b5": 2.828272, "E20b5": 2.045627, "R44b5": 2.424233}   # 確かめ用：以前に求めた LIBERO の設定値から求めた強さ
 
 
-# ------------------------------------------------------------------ 設定値だけから決まる量
+# ------------------------------------------------------------------ 設定値だけから決まる値
 
 def prefix_weights(start: int, end, total: int, schedule: str) -> np.ndarray:
     """LeRobot 0.6.1 の get_prefix_weights と同じ重みを返す。start ＝ 推論遅延のステップ数 d、
@@ -143,7 +135,7 @@ def select_all(names8: dict, kap: dict, rec_ratio: dict, full_ratio: dict, stren
     M1〜M5：記録による境界の比が cut 以下の設定のうち、M1 は κmax（実行区間の追従度の並進・回転とグリッパの大きい方）、
     M2 は κarm（並進・回転）、M3 は設定値から求めた強さ、M4 は最大ガイダンス範囲、M5 は記録による境界の比が最小の設定。
     M6：常に LeRobot 既定、M7：常に重複区間全体。
-    O1〜O4：判定にフルロールアウトの境界の比（閉ループの判定）を使い、M1〜M4 と同じ量で選ぶ。"""
+    O1〜O4：判定にフルロールアウトの境界の比（閉ループの判定）を使い、M1〜M4 と同じ指標で選ぶ。"""
     common = list(names8)
     rec_pass = [c for c in common if rec_ratio[c] is not None and rec_ratio[c] <= cut]
     full_pass = [c for c in common if full_ratio[c] is not None and full_ratio[c] <= cut]
@@ -229,16 +221,6 @@ def seam_arrays_libero(dirp: Path, stem: str):
     return jt[seam], jt[rest]
 
 
-def seam_arrays_t1(npz: Path):
-    """T1 の 1 試行の、実行した行動の並進の変化を、チャンクが切り替わったステップとそれ以外に分けて返す（thesis_analysis.full_seam と同じ）。"""
-    with np.load(npz) as z:
-        ex, ch = np.asarray(z["exec"], float), np.asarray(z["exec_chunk"])
-    valid = (ch[1:] >= 0) & (ch[:-1] >= 0)
-    j = np.linalg.norm(ex[1:, :3] - ex[:-1, :3], axis=1)
-    sw = ch[1:] != ch[:-1]
-    return j[valid & sw], j[valid & ~sw]
-
-
 def pooled_ratio(per_trial, idx=None) -> float:
     """試行をまとめた境界の比（チャンク境界での変化の 90 パーセンタイル ÷ それ以外の 90 パーセンタイル）。idx で試行を選べる。"""
     idx = range(len(per_trial)) if idx is None else idx
@@ -304,44 +286,6 @@ def truth_libero(model: str):
     return tr, per
 
 
-def truth_t1():
-    """T1 の正解（シードで対にした試行）と、試行ごとの境界の変化を返す。確かめ：Δ と境界の比が t1_analysis.json と一致しなければ止める。
-    T1 の記録と t1_analysis.json はこのリポジトリに含めていない。"""
-    a = json.loads((T1_DIR / "t1_analysis.json").read_text(encoding="utf-8"))
-    names = NAMES["t1"]
-    ev = T1_DIR / "eval"
-
-    def load_succ(level):
-        out = {}
-        for js in (ev / level).glob("trial_*.json"):
-            m = json.loads(js.read_text(encoding="utf-8"))
-            out[int(m["seed"])] = bool(m["success"])
-        return out
-    base = load_succ("naive")
-    seeds = sorted(base)
-    succ, delta = {}, {}
-    for k, v in names.items():
-        lv = load_succ(v)
-        common = [s for s in seeds if s in lv]
-        if len(common) != len(seeds):
-            raise SystemExit(f"STOP: T1 {v} の試行が naive とそろわない（{len(common)}/{len(seeds)}）")
-        succ[k] = [lv[s] for s in seeds]
-        delta[k] = 100.0 * (np.mean(succ[k]) - np.mean([base[s] for s in seeds]))
-        if abs(delta[k] - (-a["paired"][v]["delta_pts"])) > 1e-9:
-            raise SystemExit(f"STOP: T1 {v} の Δ {delta[k]} が t1_analysis.json の {-a['paired'][v]['delta_pts']} と違う")
-    per = {}
-    for k, v in names.items():
-        per[k] = [seam_arrays_t1(p) for p in sorted((ev / v).glob("trial_*.npz"))]
-    rfull = {k: pooled_ratio(per[k]) for k in names}
-    for k, v in names.items():
-        ref = a["full_seam"][v]["ratio"]
-        if abs(rfull[k] - ref) > 1e-9 * max(1.0, ref):
-            raise SystemExit(f"STOP: T1 {v} の R_full {rfull[k]} が t1_analysis.json の {ref} と違う")
-    tr = truth_from(delta, rfull, succ)
-    tr.update({"pairs": len(seeds)})
-    return tr, per
-
-
 # ------------------------------------------------------------------ 記録の表
 
 def rec_table_libero(model: str):
@@ -362,54 +306,6 @@ def rec_table_libero(model: str):
     for c in list(conds) + ["none"]:
         if abs(ratio[c]["ratio"] - j["open_ratio"][c]["ratio"]) > 1e-12:
             raise SystemExit(f"STOP: {model} {c} の記録の比が m1_analysis.json と違う")
-    return conds, tab
-
-
-def rec_table_t1():
-    """T1 の記録（outputs/thesis_rtc/eval/naive の推論ごとの標本 k_*）から、同じ形の表を作る（κ と境界の変化の定義は
-    thesis_analysis の kappa・jumps。s = 10、d は推論ごと）。確かめ：t1_analysis.json と一致しなければ止める。"""
-    import thesis_analysis as TA
-    nd = T1_DIR / "eval" / "naive"
-    conds = json.loads((nd / "header.json").read_text(encoding="utf-8"))["kappa_conds"]
-    S = TA.S
-    C = len(conds)
-    tab = []
-    for npz in sorted(nd.glob("trial_*.npz")):
-        with np.load(npz) as z:
-            if "k_points" not in z.files:
-                continue
-            A = {k: z[k] for k in z.files if k.startswith("k_")}
-        P = len(A["k_points"])
-        ka, kg = np.full((P, C), np.nan), np.full((P, C), np.nan)
-        b, r = np.full((P, C + 1), np.nan), np.full((P, C + 1, S - 1), np.nan)
-        for pi in range(P):
-            d = int(A["k_delay"][pi])
-            p, u = A["k_left_raw"][pi], A["k_u_raw"][pi]
-            for ci in range(C):
-                g = A["k_g_raw"][ci, pi]
-                v = TA.kappa(g, u, p, d, d + S, TA.DIMG["arm"])
-                if v is not None:
-                    ka[pi, ci] = v
-                v = TA.kappa(g, u, p, d, d + S, TA.DIMG["grip"])
-                if v is not None:
-                    kg[pi, ci] = v
-                bb, rr = TA.jumps(A["k_g_post"][ci, pi], A["k_left_post"][pi], d)
-                if np.isfinite(bb) and np.isfinite(rr).all():
-                    b[pi, ci], r[pi, ci] = bb, rr
-            bb, rr = TA.jumps(A["k_u_post"][pi], A["k_left_post"][pi], d)
-            if np.isfinite(bb) and np.isfinite(rr).all():
-                b[pi, C], r[pi, C] = bb, rr
-        tab.append({"stem": npz.stem, "task": npz.stem, "ka": ka, "kg": kg, "b": b, "r": r})
-    import m1_cost_reliability as MC
-    a = json.loads((T1_DIR / "t1_analysis.json").read_text(encoding="utf-8"))["record"]
-    med, ratio = MC.aggregate(tab, range(len(tab)), conds)
-    for c in conds:
-        for key in ("exec_arm", "exec_grip", "exec_max"):
-            if abs(med[c]["all"][key] - a["kappa"][c][key]) > 1e-12:
-                raise SystemExit(f"STOP: T1 {c} {key} が t1_analysis.json と違う")
-    for c in list(conds) + ["none"]:
-        if abs(ratio[c]["ratio"] - a["ratio"][c]["ratio"]) > 1e-12:
-            raise SystemExit(f"STOP: T1 {c} の記録の比が t1_analysis.json と違う")
     return conds, tab
 
 
@@ -437,7 +333,7 @@ def eval_block(case: str, tab, conds, truth: dict, rng) -> dict:
            "rec_pass": rec_pass, "false_exclusion": [c for c in truth["F"] if c not in rec_pass],
            "false_inclusion": [c for c in rec_pass if c not in truth["F"]],
            "point": {m: {"selection": sel, **metrics(sel, truth)} for m, sel in point.items()}}
-    # 記録の再抽出（LIBERO は課題を単位、それ以外〔T1・立方体の課題〕は試行を単位）
+    # 記録の再抽出（LIBERO は課題を単位、それ以外〔立方体の課題〕は試行を単位）
     if case == "libero":
         by_task = {}
         for i, t in enumerate(tab):
@@ -529,20 +425,16 @@ def sha(p: Path) -> str:
 
 
 def run(check_only: bool) -> int:
-    """3 つの場合（LIBERO の π0.5・SmolVLA、T1）を順に評価して OUT に書く。check_only なら既存の集計との一致を確かめるだけ。"""
+    """2 つの場合（LIBERO の π0.5・SmolVLA）を順に評価して OUT に書く。check_only なら既存の集計との一致を確かめるだけ。"""
     res = {"script": "rtc_exp/scripts/conf/sel_eval.py", "plan": "docs/計画_選定の評価_20261214.md", "seed": SEED, "n_draw": N_DRAW,
            "cut": CUT, "deltas": list(DELTAS), "sha256": {f: sha(HERE / f) for f in ("sel_eval.py", "m1_analysis.py", "m1_cost_reliability.py",
                                                                                      "s12_analysis.py")},
            "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "cases": {}}
-    cases = [("libero_pi05", "libero", "pi05"), ("libero_sv", "libero", "sv"), ("t1", "t1", None)]
+    cases = [("libero_pi05", "libero", "pi05"), ("libero_sv", "libero", "sv")]
     for ci, (label, case, model) in enumerate(cases):
         t0 = time.time()
-        if case == "libero":
-            truth, per = truth_libero(model)
-            conds, tab = rec_table_libero(model)
-        else:
-            truth, per = truth_t1()
-            conds, tab = rec_table_t1()
+        truth, per = truth_libero(model)
+        conds, tab = rec_table_libero(model)
         print(f"{label}: checks ok ({time.time() - t0:.0f} s)  F {truth['F']}  best {truth['best']}", flush=True)
         if check_only:
             continue
@@ -584,7 +476,12 @@ def selftest() -> int:
     for k, v in NAMES["libero"].items():
         assert abs(strength(v, "libero") - STRENGTH_LIBERO_DRAFT[v]) < 5e-6, (v, strength(v, "libero"))
     assert max_horizon("ZEROSb5", "libero") == 4 and max_horizon("H44b5", "libero") == 44 and max_horizon("E20b5", "libero") == 20
-    assert abs(max_horizon("ZEROSb5", "t1") - (2 * 0.047 + 3 * 0.953)) < 1e-12
+    # 推論遅延が推論ごとに変わるとき：推論遅延の区間だけの成分は d の期待値（一時の条件で確かめる）
+    COND["_selftest"] = {"s": 8, "d": {3: 0.5, 4: 0.5}}
+    try:
+        assert abs(max_horizon("ZEROSb5", "_selftest") - 3.5) < 1e-12 and max_horizon("H44b5", "_selftest") == 44
+    finally:
+        del COND["_selftest"]
     # 選び方：同点は等分、候補がなければ選ばない
     assert pick_min(["a", "b"], {"a": 1.0, "b": 1.0}) == {"a": 0.5, "b": 0.5} and pick_min([], {}) == {}
     # 物差し：F = {E10, E20}、最良は E10（Δ −1）、E20 は Δ −2.5
